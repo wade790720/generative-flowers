@@ -20,7 +20,7 @@ const LYCORIS_STYLES = {
     name: '🌺 經典彼岸花',
     config: {
       green: {
-        count: 10,
+        count: 3,  // 動態池限制：實際最多3個
         settings: {
           brushColor: () => color(random(60, 115) + random() * random() * 10,
             random(80, 85) + random() * random() * 10,
@@ -33,7 +33,7 @@ const LYCORIS_STYLES = {
         }
       },
       white: {
-        count: 5,
+        count: 2,  // 動態池限制：實際最多2個
         settings: {
           brushColor: () => color(random(0, 10), random(0, 20), random(90, 100)),
           brushAlpha: 1,
@@ -45,7 +45,7 @@ const LYCORIS_STYLES = {
         }
       },
       black: {
-        count: 5,
+        count: 2,  // 動態池限制：實際最多2個
         settings: {
           brushColor: () => color(random(0, 10), random(0, 20), random(0, 30)),
           brushAlpha: 0.8,
@@ -57,7 +57,7 @@ const LYCORIS_STYLES = {
         }
       },
       red: {
-        count: 5,
+        count: 3,  // 動態池限制：實際最多3個
         settings: {
           brushColor: () => color(random(340, 390) % 360, random(90, 98), random(80, 100)),
           brushAlpha: 0.8,
@@ -69,7 +69,7 @@ const LYCORIS_STYLES = {
         }
       },
       yellow: {
-        count: 5,
+        count: 2,  // 動態池限制：實際最多2個
         settings: {
           brushColor: () => color(random(35, 50), random(90, 98), random(80, 95)),
           brushAlpha: 1,
@@ -88,7 +88,7 @@ const LYCORIS_STYLES = {
     name: '🖤 哥德暗黑',
     config: {
       green: {
-        count: 10,
+        count: 3,  // 動態池限制
         settings: {
           brushColor: () => color(random(280, 300), random(60, 80), random(25, 45)),
           brushAlpha: 1,
@@ -99,7 +99,7 @@ const LYCORIS_STYLES = {
         }
       },
       white: {
-        count: 5,
+        count: 2,  // 動態池限制
         settings: {
           brushColor: () => color(random(40, 50), random(70, 85), random(40, 60)),
           brushAlpha: 0.8,
@@ -111,7 +111,7 @@ const LYCORIS_STYLES = {
         }
       },
       black: {
-        count: 5,
+        count: 2,  // 動態池限制
         settings: {
           brushColor: () => color(random(350, 10), random(80, 95), random(10, 25)),
           brushAlpha: 0.9,
@@ -123,7 +123,7 @@ const LYCORIS_STYLES = {
         }
       },
       red: {
-        count: 5,
+        count: 2,  // 動態池限制
         settings: {
           brushColor: () => color(random(350, 10), random(80, 95), random(15, 35)),
           brushAlpha: 0.9,
@@ -135,7 +135,7 @@ const LYCORIS_STYLES = {
         }
       },
       yellow: {
-        count: 5,
+        count: 2,  // 動態池限制
         settings: {
           brushColor: () => color(random(20, 35), random(85, 95), random(50, 70)),
           brushAlpha: 1,
@@ -154,7 +154,7 @@ const LYCORIS_STYLES = {
     name: '🖋️ 中國水墨',
     config: {
       green: {
-        count: 8,
+        count: 3,  // 動態池限制
         settings: {
           brushColor: () => color(random(120, 140), random(20, 40), random(15, 35)),
           brushAlpha: 0.6,
@@ -165,7 +165,7 @@ const LYCORIS_STYLES = {
         }
       },
       white: {
-        count: 12,
+        count: 3,  // 動態池限制 (水墨風格白色重要)
         settings: {
           brushColor: () => color(random(30, 50), random(5, 15), random(92, 100)),
           brushAlpha: 0.4,
@@ -177,7 +177,7 @@ const LYCORIS_STYLES = {
         }
       },
       black: {
-        count: 15,
+        count: 3,  // 動態池限制 (水墨風格黑色重要)
         settings: {
           brushColor: () => color(random(0, 20), random(10, 30), random(5, 25)),
           brushAlpha: 0.8,
@@ -189,7 +189,7 @@ const LYCORIS_STYLES = {
         }
       },
       red: {
-        count: 4,
+        count: 2,  // 動態池限制
         settings: {
           brushColor: () => color(random(5, 15), random(70, 90), random(50, 70)),
           brushAlpha: 0.7,
@@ -201,7 +201,7 @@ const LYCORIS_STYLES = {
         }
       },
       yellow: {
-        count: 6,
+        count: 2,  // 動態池限制
         settings: {
           brushColor: () => color(random(0, 30), random(8, 20), random(60, 80)),
           brushAlpha: 0.5,

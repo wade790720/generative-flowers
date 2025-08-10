@@ -40,11 +40,11 @@ function initializeApplication() {
 }
 
 function initializeSystems() {
-  mainGraphics = createGraphics(width, height);
+  mainGraphics = acquireGraphics(width, height);  // 使用資源管理器
   
   controls = new Controls();  
   brushSystem = new BrushSystem();
-  layerSystem = new LayerSystem(12, appConfig.debug);
+  layerSystem = new LayerSystem(8, appConfig.debug);  // 優化：從 12 減少到 8
 }
 
 function initializeScene() {
@@ -121,17 +121,22 @@ function windowResized() {
   // 重建圖層系統
   if (layerSystem) {
     layerSystem.dispose();
-    layerSystem = new LayerSystem(12, appConfig.debug);
+    layerSystem = new LayerSystem(8, appConfig.debug);  // 優化：從 12 減少到 8
   }
   
   // 調整畫布大小
   const canvasConfig = appConfig.getCanvasConfig();
   resizeCanvas(canvasConfig.width, canvasConfig.height);
   
-  // 重建主繪圖層
+  // 調整主繪圖層大小而非重建
   if (mainGraphics) {
-    mainGraphics.remove();
-    mainGraphics = createGraphics(width, height);
+    if (mainGraphics.resizeCanvas) {
+      mainGraphics.resizeCanvas(width, height);
+    } else {
+      // 如果不支援 resizeCanvas，則釋放舊的並從資源池獲取新的
+      releaseGraphics(mainGraphics);
+      mainGraphics = acquireGraphics(width, height);
+    }
   }
 }
 
@@ -144,7 +149,8 @@ window.addEventListener('beforeunload', () => {
     layerSystem.dispose();
   }
   if (mainGraphics) {
-    mainGraphics.remove();
+    releaseGraphics(mainGraphics);
+    mainGraphics = null;
   }
   // 清理定時器
   if (window.styleManager && typeof window.styleManager.stopAutoRotation === 'function') {

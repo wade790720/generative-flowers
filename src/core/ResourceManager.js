@@ -103,7 +103,8 @@ class ResourceManager {
     if (!this.graphicsPool.has(size)) {
       this.graphicsPool.set(size, {
         available: [],
-        inUse: []
+        inUse: [],
+        totalCreated: 0
       });
     }
 
@@ -400,8 +401,25 @@ function getResourceManager() {
   return resourceManager || initializeResourceManager();
 }
 
+// 全域函數 - 統一 Graphics 創建入口，避免直接使用 createGraphics
+function acquireGraphics(width, height) {
+  return getResourceManager().acquireGraphics(width, height);
+}
+
+function releaseGraphics(graphics) {
+  return getResourceManager().releaseGraphics(graphics);
+}
+
+// 暴露給全域作用域
+if (typeof window !== 'undefined') {
+  window.acquireGraphics = acquireGraphics;
+  window.releaseGraphics = releaseGraphics;
+}
+
 // 模組導出
 createModuleExports(ResourceManager, {
   initializeResourceManager,
-  getResourceManager
+  getResourceManager,
+  acquireGraphics,
+  releaseGraphics
 }, 'ResourceManager');
