@@ -78,7 +78,37 @@ class SceneManager {
     if (style?.invert) this.applyInvert();
     this.applyVignette();
     this.applyTextureOverlay(overAllTexture);
+    this.applyGrain();
     pop();
+  }
+
+  // 暗色漸層在 8 位元下會斷成一圈一圈，疊一層細顆粒把色階邊界打散
+  applyGrain() {
+    if (!this.grain) {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 256;
+      const ctx = tile.getContext('2d');
+      const img = ctx.createImageData(256, 256);
+      // 自己算亂數，不動 p5 的 random()，snapshot.js 的雜湊才會穩定
+      let seed = 1;
+      for (let i = 0; i < img.data.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = seed >>> 24;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      this.grain = drawingContext.createPattern(tile, 'repeat');
+    }
+
+    const canvas = drawingContext.canvas;
+    drawingContext.save();
+    drawingContext.setTransform(1, 0, 0, 1, 0, 0);
+    drawingContext.filter = "none";
+    drawingContext.globalCompositeOperation = "source-over";
+    drawingContext.globalAlpha = 0.035;
+    drawingContext.fillStyle = this.grain;
+    drawingContext.fillRect(0, 0, canvas.width, canvas.height);
+    drawingContext.restore();
   }
 
   fillGradient(gradient, stops) {
