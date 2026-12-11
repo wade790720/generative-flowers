@@ -4,14 +4,13 @@ class Particle {
       randomId: random(50000),
       mainGraphics: mainGraphics,
       color: color(255),
+      // charge 和 axis 沒有地方讀，但建立時用掉 5 次 random()，刪掉會讓後面的亂數錯開、改變作品
       charge: random(-5, 5) * random() * random() * random(),
       axis: createVector(random(-100, 100), random(-100, 100), random(-100, 100)).normalize(),
 
       renderType: "brushImageLerp",
       renderJitter: 2,
       renderJitterFreq: 100,
-      p2D: null,
-      p2D2: null,
       brush: null,
       maxSegments: 2,
       brushLerpMap: k => k,
@@ -24,7 +23,6 @@ class Particle {
       isAlive: true,
       lifespan: int(random([100, 500])),
       originalLive: 0,
-      updateCount: 0,
       tick: null,
       endCallback: null,
       preDelay: 0,
@@ -42,20 +40,18 @@ class Particle {
     Object.assign(this, defaults, config);
 
     this.originalLive = this.lifespan;
-    this.disposed = false;
     
     this.maxHistorySize = 200;
     this.historyKeep = 150;
   }
 
   update() {
-    if (this.disposed) return;
+    if (!this.isAlive) return;
     
     if (this.preDelay >= 0) {
       this.preDelay--;
       return;
     }
-    this.updateCount++;
     this.lastPosition = this.p.copy();
     this.p.add(this.vector);
     this.vector.add(this.acceleration);
@@ -79,7 +75,6 @@ class Particle {
     if (this.radius < 0.1 || this.lifespan < 0) {
       if (record) this.history.push(this.p.copy());
       if (this.endCallback) this.endCallback(this);
-      this.dispose();
       this.isAlive = false;
       return;
     }
@@ -88,7 +83,7 @@ class Particle {
   }
 
   draw({ angleX, angleY, angleZ, camera, fov, zoom }) {
-    if (this.disposed || this.preDelay >= 0 || this.originalLive === this.lifespan) return;
+    if (!this.isAlive || this.preDelay >= 0 || this.originalLive === this.lifespan) return;
 
     let mainGraphics = this.mainGraphics;
 
@@ -100,28 +95,26 @@ class Particle {
     rotatedP = Rotation3D.rotateX(rotatedP, angleX);
     rotatedP = Rotation3D.rotateZ(rotatedP, angleZ);
 
-    const p2D = Vector3DUtils.projectTo2D(rotatedP, camera, fov, zoom);
-    this.p2D = this.applyRenderJitter(p2D);
+    const from = this.applyRenderJitter(Vector3DUtils.projectTo2D(rotatedP, camera, fov, zoom));
 
     let rotatedP2 = Rotation3D.rotateY(this.p, angleY);
     rotatedP2 = Rotation3D.rotateX(rotatedP2, angleX);
     rotatedP2 = Rotation3D.rotateZ(rotatedP2, angleZ);
 
-    const p2D2 = Vector3DUtils.projectTo2D(rotatedP2, camera, fov, zoom);
-    this.p2D2 = this.applyRenderJitter(p2D2);
+    const to = this.applyRenderJitter(Vector3DUtils.projectTo2D(rotatedP2, camera, fov, zoom));
 
     const currentRadius = this.calculateRadius();
 
-    const headingAngle2D = this.p2D2.copy().sub(this.p2D).heading();
+    const headingAngle2D = to.copy().sub(from).heading();
     const naturalBrushRotation = noise(frameCount / 50, this.randomId) * 5 + frameCount / 100;
 
 
     const renderMethods = {
-      brushImageLerp: () => this.renderBrushImageLerp(mainGraphics, headingAngle2D, naturalBrushRotation, currentRadius),
+      brushImageLerp: () => this.renderBrushImageLerp(mainGraphics, from, to, headingAngle2D, naturalBrushRotation, currentRadius),
       history: () => this.renderHistory(mainGraphics, angleX, angleY, angleZ, camera, fov, zoom),
       default: () => {
         mainGraphics.fill(this.color);
-        mainGraphics.circle(this.p2D.x, this.p2D.y, currentRadius);
+        mainGraphics.circle(from.x, from.y, currentRadius);
       }
     };
 
@@ -130,11 +123,11 @@ class Particle {
     mainGraphics.pop();
   }
 
-  #renderBrushCommon(mainGraphics, headingAngle2D, naturalBrushRotation, radius, callback) {
+  #renderBrushCommon(mainGraphics, from, to, headingAngle2D, naturalBrushRotation, radius, callback) {
     mainGraphics.imageMode(CENTER);
     for (let i = 0; i < this.maxSegments; i++) {
       const t = i / this.maxSegments;
-      const lerpPoint = p5.Vector.lerp(this.p2D, this.p2D2, t);
+      const lerpPoint = p5.Vector.lerp(from, to, t);
 
       mainGraphics.push();
       mainGraphics.translate(lerpPoint.x, lerpPoint.y);
@@ -150,11 +143,13 @@ class Particle {
     }
   }
 
-  renderBrushImageLerp(mainGraphics, headingAngle2D, naturalBrushRotation, radius) {
+  renderBrushImageLerp(mainGraphics, from, to, headingAngle2D, naturalBrushRotation, radius) {
     const lerpFactor = this.brushLerpMap(this.lifespan / this.originalLive);
 
     this.#renderBrushCommon(
       mainGraphics,
+      from,
+      to,
       headingAngle2D,
       naturalBrushRotation,
       radius,
@@ -233,9 +228,4 @@ class Particle {
 
     return radius;
   }
-  
-  dispose() {
-    this.disposed = true;
-  }
-  
 }
