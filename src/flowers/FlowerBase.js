@@ -154,7 +154,11 @@ class FlowerBrushManager {
   // 初始化所有畫刷 - 動態池化版本
   initializeAllBrushes() {
     console.log('[BRUSHMANAGER] Initializing brushes with dynamic pool system');
-    
+
+    // 舊風格的畫刷不會再用到，先把畫布還回資源池，否則每換一次風格就多佔幾十 MB
+    [...Object.values(this.brushes), ...Object.values(this.mixedBrushes)].flat().forEach(b => b.dispose());
+    if (typeof brushSystem !== 'undefined') brushSystem.brushes = brushSystem.brushes.filter(b => b.brushImage);
+
     // 只初始化基本結構，不預先創建畫刷
     this.brushes = {};
     this.mixedBrushes = {};

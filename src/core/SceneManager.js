@@ -66,20 +66,17 @@ class SceneManager {
     }
     
     // 按距離排序粒子（從遠到近）
-    this.particles = this.sortParticles(debugManager);
+    this.particles = this.sortParticles();
     mainGraphics.pop();
   }
 
   /**
    * 按距離排序粒子，實現正確的深度緩衝
-   * @param {Object} debugManager - 除錯管理器
    * @returns {Array} 排序後的粒子陣列
    */
-  sortParticles(debugManager) {
-    // 在非除錯模式下移除死亡粒子
-    if (!debugManager.isEnabled) {
-      this.particles = this.particles.filter(particle => particle.isAlive);
-    }
+  sortParticles() {
+    // 死亡粒子的位置已釋放成 null，排序前一定要先移除（除錯模式也一樣）
+    this.particles = this.particles.filter(particle => particle.isAlive);
     
     // 按距離排序（遠到近）實現 Z-buffer 效果
     return this.particles.sort((p1, p2) => {

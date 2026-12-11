@@ -141,10 +141,7 @@ class LavenderFlower extends FlowerBase {
 
     colorMode(HSB);
 
-    // 初始化畫刷系統
-    const styleConfig = customStyle || this.getStyleConfig(style);
-    this.brushManager.updateStyle(styleConfig);
-    this.brushManager.initializeAllBrushes();
+    // 畫刷由 StyleManager.switchToStyle 準備好，這裡再產生一組只會佔記憶體
 
     // 世界級三層景深佈局
     const goldenRatio = 1.618;

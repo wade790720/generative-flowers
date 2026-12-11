@@ -105,35 +105,6 @@ function keyPressed() {
   controls.handleKeyPressed();
 }
 
-// 視窗大小調整
-function windowResized() {
-  // 清理畫布資源
-  if (brushSystem) {
-    brushSystem.clear();
-  }
-  
-  // 重建圖層系統
-  if (layerSystem) {
-    layerSystem.dispose();
-    layerSystem = new LayerSystem(8, appConfig.debug);  // 優化：從 12 減少到 8
-  }
-  
-  // 調整畫布大小
-  const canvasConfig = appConfig.getCanvasConfig();
-  resizeCanvas(canvasConfig.width, canvasConfig.height);
-  
-  // 調整主繪圖層大小而非重建
-  if (mainGraphics) {
-    if (mainGraphics.resizeCanvas) {
-      mainGraphics.resizeCanvas(width, height);
-    } else {
-      // 如果不支援 resizeCanvas，則釋放舊的並從資源池獲取新的
-      releaseGraphics(mainGraphics);
-      mainGraphics = acquireGraphics(width, height);
-    }
-  }
-}
-
 // 頁面卸載清理
 window.addEventListener('beforeunload', () => {
   if (brushSystem) {

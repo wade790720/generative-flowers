@@ -145,10 +145,7 @@ class LycorisFlower extends FlowerBase {
 
     colorMode(HSB);
 
-    // 初始化畫刷系統
-    const styleConfig = customStyle || this.getStyleConfig(style);
-    this.brushManager.updateStyle(styleConfig);
-    this.brushManager.initializeAllBrushes();
+    // 畫刷由 StyleManager.switchToStyle 準備好，這裡再產生一組只會佔記憶體
 
     const centerX = (position.x[0] + position.x[1]) * 0.618;
     const centerZ = (position.z[0] + position.z[1]) * 0.382;
