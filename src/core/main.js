@@ -1,33 +1,27 @@
-// 核心系統全域變數
-let overAllTexture;           // 背景紋理
-let cnv;                      // 主畫布
-let mainGraphics;             // 主繪圖層
-let layerSystem, brushSystem; // 圖層與筆刷系統
-let controls;                 // 輸入控制
-let debugManager;             // 調試管理
-let sceneManager;             // 場景管理
-let appConfig;                // 應用配置
-// styleManager 由頁面 JS 初始化
+let overAllTexture;
+let cnv;
+let mainGraphics;
+let layerSystem, brushSystem;
+let controls;
+let debugManager;
+let sceneManager;
+let appConfig;
 
-// p5.js 預載資源
 function preload() {
   overAllTexture = loadImage("assets/canvas-background.jpg");
 }
 
-// p5.js 主初始化
 function setup() {
   
   appConfig = new AppConfig();
   const canvasConfig = appConfig.getCanvasConfig();
 
-  // 配置畫布
   pixelDensity(canvasConfig.pixelDensity);
   cnv = createCanvas(canvasConfig.width, canvasConfig.height);
 
   initializeApplication();
 }
 
-// 初始化應用核心
 function initializeApplication() {  
   debugManager = new DebugManager();
   debugManager.setEnabled(appConfig.debug);
@@ -40,7 +34,7 @@ function initializeApplication() {
 }
 
 function initializeSystems() {
-  mainGraphics = acquireGraphics(width, height);  // 使用資源管理器
+  mainGraphics = acquireGraphics(width, height);
   
   controls = new Controls();  
   brushSystem = new BrushSystem();
@@ -54,11 +48,9 @@ function initializeScene() {
   styleManager.initializeDefault();
 }
 
-// 主渲染循環
 function draw() {
   const cameraConfig = appConfig.getCameraConfig();
 
-  // 調試預處理
   const angles = sceneManager.getAngles();
   debugManager.preRender(layerSystem, mainGraphics, {
     angles: angles,
@@ -69,16 +61,13 @@ function draw() {
     }
   });
 
-  // 設定坐標系
   mainGraphics.push();
   mainGraphics.translate(width, height);
 
-  // 場景更新與渲染
   sceneManager.updateSceneState(debugManager);
   sceneManager.renderParticles(mainGraphics, debugManager, cameraConfig.fov, cameraConfig.zoom);
   sceneManager.applyPostProcessing(mainGraphics, layerSystem, overAllTexture);
 
-  // 調試信息顯示
   debugManager.drawDebugInfo({
     angles: sceneManager.getAngles(),
     camera: { position: sceneManager.cameraPosition, fov: cameraConfig.fov, zoom: cameraConfig.zoom },
@@ -86,16 +75,12 @@ function draw() {
   });
 }
 
-// 鍵盤事件處理
 function keyPressed() {
-  // d 鍵：切換 Debug 模式
   if (key === 'd' || key === 'D') {
     const newDebugState = appConfig.toggleDebug();
     debugManager.setEnabled(newDebugState);
-    // 除錯模式會清掉圖層、把粒子改畫成線，關掉時重新長一次目前的風格
     if (!newDebugState) styleManager.switchToStyle(styleManager.currentStyleName);
   }
 
-  // s 鍵：存圖
   controls.handleKeyPressed();
 }

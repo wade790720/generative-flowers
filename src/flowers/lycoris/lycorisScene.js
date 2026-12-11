@@ -1,7 +1,3 @@
-// 彼岸花生成系統
-// 流程: 風格選擇 → 粒子生成 → 花莖生長 → 花朵經放 → 花蕊生成 → 花粉效果
-// 技術: 3D向量數學、柏林噪聲、粒子系統、回調鏈控制
-
 window.styleManager = new LycorisStyleManager();
 window.styleManager.initializeDefault = function() {
   this.switchToStyle('default');
@@ -16,9 +12,7 @@ function generateFlowers(options = {}) {
   lycorisFlower.generateFlowers(options);
 }
 
-// 花莖生成器
 class FlowerStemGenerator {
-  // 創建花莖粒子配置
   static createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer) {
     return {
       p: pos.copy(),
@@ -39,12 +33,10 @@ class FlowerStemGenerator {
       speedLimit: 5,
       isBrushRotateFollowVelocity: true,
 
-      // 花莖生長完畢時生成花朵
       endCallback: (_this) => {
         flowerGenerator.generateFlower(_this);
       },
 
-      // 風動效果
       tick: (_this) => {
         _this.p.x += map(noise(_this.randomId, frameCount / 30), 0, 1, -1, 1) * 1.1;
         _this.p.y += map(noise(frameCount / 30, _this.randomId, 1000), 0, 1, -1, 1) * 1.1;
@@ -53,31 +45,26 @@ class FlowerStemGenerator {
     };
   }
 
-  // 生成花莖
   static generateStem(pos) {
     colorMode(HSB);
 
-    // 計算植物生長方向
     let plantGrowthDirection = Rotation3D.rotateRandom(
       createVector(0, -random(0.9, 1) - 1, 0),
       random(PI / 2)
     );
 
-    // 選擇繪製圖層
     let plantDrawingLayer = layerSystem.getRandomLayer();
 
-    // 創建花莖粒子配置並加入場景
     const particleConfig = this.createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer);
     sceneManager.addParticle(new Particle(particleConfig));
   }
 }
 
-// 花朵結尾效果生成器
 class FlowerEndGenerator {
   generateFlowerEnd(stamenParticle) {
     const pollenRadius = random(4, 8);
     const yellowBrushes = brushManager.getBrush('yellow');
-    if (!yellowBrushes.length) return;  // yellow 是選填色槽
+    if (!yellowBrushes.length) return;
 
     const pollenConfig = {
       p: stamenParticle.p.copy(),
@@ -108,5 +95,4 @@ class FlowerEndGenerator {
   }
 }
 
-// 全域花朵結尾效果生成器實例
 const flowerEndGenerator = new FlowerEndGenerator();

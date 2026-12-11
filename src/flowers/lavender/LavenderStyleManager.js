@@ -1,20 +1,4 @@
-/*
-=== Lavender 風格管理器 (index.html?flower=lavender) ===
-
-【功能概述】
-- 繼承 BaseStyleManager，專門管理薰衣草(Lavender)的2種風格
-- 實現60秒自動輪播功能
-- 支援手動切換風格
-- 只適用於 lavenderScene.js
-
-【支援風格】
-1. default - 經典
-2. twilight - 藍紫
-*/
-
-// Lavender 薰衣草風格配置
 const LAVENDER_STYLES = {
-  // 經典薰衣草
   default: {
     name: '經典',
     config: {
@@ -68,8 +52,6 @@ const LAVENDER_STYLES = {
     }
   },
   
-  // 暮光藍紫風格
-  // 暮色、微涼：深靛藍夜空，莖降成灰藍綠，不搶藍紫花色
   twilight: {
     name: '藍紫',
     background: '#0a0b1f',
@@ -113,7 +95,6 @@ const LAVENDER_STYLES = {
   },
 };
 
-// Lavender 專用風格管理器
 class LavenderStyleManager extends BaseStyleManager {
   constructor() {
     const config = {
@@ -121,13 +102,12 @@ class LavenderStyleManager extends BaseStyleManager {
       styles: LAVENDER_STYLES,
       styleNames: ['default', 'twilight'],
       defaultStyle: 'default',
-      rotationInterval: 60000, // 60秒
+      rotationInterval: 60000,
     };
     
     super(config);
   }
   
-  // 實現基類的抽象方法：生成當前風格的花朵
   generateCurrentStyleFlowers() {
     generateFlowers({ flowerCount: 40, position: { x: [-200, 200], y: [-30, 30], z: [-200, 200] } });
   }

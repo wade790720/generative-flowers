@@ -1,12 +1,8 @@
-// LycorisFlower - 彼岸花專用類別
-// 實現彼岸花特有的邏輯
-
 class LycorisFlower {
   constructor() {
     this.brushManager = new LycorisBrushManager();
   }
 
-  // 彼岸花專用花朵生成
   generateFlowers(options = {}) {
     const {
       flowerCount = 30,
@@ -21,10 +17,9 @@ class LycorisFlower {
     this._generateScatteredMode(flowerCount, position, centerX, centerZ);
   }
 
-  // 散佈模式：使用斐波那契螺旋分布
   _generateScatteredMode(flowerCount, position, centerX, centerZ) {
     Array.from({ length: flowerCount }).forEach((_, i) => {
-      const angle = i * 2.399; // 黃金角
+      const angle = i * GOLDEN_ANGLE;
       const radius = sqrt(i) * 25;
       
       const layerDepth = (sin(angle * 0.5) + 1) * 0.5;
@@ -41,15 +36,12 @@ class LycorisFlower {
 
 }
 
-// 彼岸花專用畫刷管理器
 class LycorisBrushManager extends FlowerBrushManager {
-  // 初始化彼岸花特有的混合畫刷
   _generateBasicMixedBrushes() {
     super._generateBasicMixedBrushes();
     
     const colorKeys = Object.keys(this.brushes);
     
-    // 彼岸花特色混合
     if (colorKeys.includes('red') && colorKeys.includes('white')) {
       this.mixedBrushes.redWhite = this._generateMixedBrushes(this.brushes.red, this.brushes.white);
     }
@@ -58,11 +50,9 @@ class LycorisBrushManager extends FlowerBrushManager {
     }
   }
 
-  // 彼岸花專用花瓣畫刷選擇
   getRandomPetalBrushes() {
     const availableOptions = [];
     
-    // 彼岸花特色配色
     if (this.mixedBrushes.redBlack) availableOptions.push(this.mixedBrushes.redBlack);
     if (this.mixedBrushes.redWhite) availableOptions.push(this.mixedBrushes.redWhite);
     if (this.brushes.red) availableOptions.push(this.brushes.red);
@@ -74,38 +64,32 @@ class LycorisBrushManager extends FlowerBrushManager {
     return random(availableOptions);
   }
 
-  // 花蕊畫刷：風格有 stamen 色槽就用它，否則沿用花瓣畫刷
   getStamenBrushes() {
     return this.brushes.stamen?.length ? this.brushes.stamen : this.getRandomPetalBrushes();
   }
 }
 
-// 彼岸花專用花朵生成器
 class LycorisFlowerGenerator extends BaseFlowerGenerator {
   generateFlower(stemParticle) {
     super.generateFlower(stemParticle);
     this._generateStamens(stemParticle, this._calculateFlowerParameters(stemParticle));
   }
 
-  // 彼岸花特有的花朵參數計算
   _calculateFlowerParameters(stemParticle) {
     const baseParams = super._calculateFlowerParameters(stemParticle);
     
-    // 彼岸花特色調整
     const vc1_tilted = p5.Vector.lerp(baseParams.vc1, stemParticle.vector, random(0.3, 0.5)).normalize();
     
     return {
       ...baseParams,
       vc1_tilted,
-      petalCount: int(random(20, 40)),  // 彼岸花特色：細長花瓣
+      petalCount: int(random(20, 40)),
       flowerRadius: random(30, 50),
       rotateFactor: random(0.3, 1.2)
     };
   }
 
-  // 彼岸花特有的花瓣生成
   _generatePetals(stemParticle, flowerParams) {
-    // 環形排列生成所有花瓣
     for (let i = 0; i < flowerParams.petalCount; i++) {
       const vc_final = Rotation3D.rotateRandom(
         Rotation3D.rotateAroundAxis(
@@ -120,7 +104,6 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
         stemParticle, flowerParams, vc_final, 1.2, 0.995
       );
 
-      // 彼岸花花瓣動畫
       petalConfig.tick = (_this) => {
         this._applyPetalRotation(_this, flowerParams, vc_final);
       };
@@ -129,7 +112,6 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
     }
   }
 
-  // 生成花蕊
   _generateStamens(stemParticle, flowerParams) {
     const stamenRadius = random(30, 40);
     const stamenCount = random(35, 40);
@@ -150,7 +132,6 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
     }
   }
 
-  // 創建花瓣粒子配置
   _createPetalParticleConfig(stemParticle, flowerParams, vc_final, vectorMultiplier, shrinkFactor) {
     const _r = flowerParams.flowerRadius * flowerParams.flowerScale;
     const brushes = this.brushManager.getRandomPetalBrushes();
@@ -178,7 +159,6 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
     };
   }
 
-  // 創建花蕊粒子配置
   _createStamenParticleConfig(stemParticle, flowerParams, vc_final, stamenRadius) {
     const _r = stamenRadius * flowerParams.flowerScale;
     const brushes = this.brushManager.getStamenBrushes();
@@ -202,7 +182,6 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
       tick: (_this) => {
         let amp = 1 / pow(map(_this.lifespan / _this.originalLive, 1, 0, 3, 0.3), 2) / 5 * flowerParams.rotateFactor / 5;
         _this.vector = Rotation3D.rotateInPlane(flowerParams.flowerCenterV, vc_final, _this.vector, amp);
-        // 有 dew 色槽的風格：花蕊沿途掛上細小露珠
         if (dewBrushes.length && random() < 0.06) {
           sceneManager.addParticle(new Particle(this._createDewConfig(_this, random(dewBrushes))));
         }
@@ -213,7 +192,6 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
     };
   }
 
-  // 露珠：停在花蕊當下位置的小圓點
   _createDewConfig(stamen, brush) {
     const r = random(3, 6);
     return {
@@ -233,7 +211,6 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
     };
   }
 
-  // 應用花瓣旋轉動畫
   _applyPetalRotation(particle, flowerParams, vc_final) {
     let amp = 1 / pow(map(particle.lifespan / particle.originalLive, 1, 0, 3, 0.3), 2) / 10 * flowerParams.rotateFactor;
     particle.vector = Rotation3D.rotateInPlane(flowerParams.flowerCenterV, vc_final, particle.vector, amp);

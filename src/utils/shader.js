@@ -101,7 +101,6 @@ float noise(vec2 p, float freq ){
 	float unit = 1./freq;
 	vec2 ij = floor(p/unit);
 	vec2 xy = mod(p,unit)/unit;
-	//xy = 3.*xy*xy-2.*xy*xy*xy;
 	xy = .5*(1.-cos(PI*xy));
 	float a = rand((ij+vec2(0.,0.)));
 	float b = rand((ij+vec2(1.,0.)));
@@ -114,14 +113,12 @@ float noise(vec2 p, float freq ){
 
 	
 	float pNoise(vec2 p, int res){
-		// p+=u_noise_pan;
 		float persistance = .5;
 		float n = 0.;
 		float normK = 0.;
 		float f = 4.;
 		float amp = 1.;
 		int iCount = 0;
-		//noprotect
 		for (int i = 0; i<50; i++){
 			n+=amp*noise(p, f);
 			f*=2.;
@@ -175,7 +172,6 @@ const frag = `
 	uniform float u_pixelDensity;
 	uniform sampler2D u_tex;
 
-	//attributes, in
 	varying vec4 var_centerGlPosition;
 	varying vec3 var_vertNormal;
 	varying vec2 vTexCoord;
@@ -214,15 +210,11 @@ const frag = `
 			(0.4+rd2)*cnoise(vec3(st*0.2,use_u_time+5.)),
 			(0.4+rd3)*cnoise(vec3(st*0.2,use_u_time+5000.))
 		); 
-		//noiseMask*brushMaskHorizontal* u_brushAlpha
-		//gl_FragColor = vec4(vTexCoord,0.,0.);
-		//gl_FragColor = vec4(u_brushColor*noiseMask*brushMaskHorizontal*0.8,0
 		
 		float alpha = brushMask*noiseMask*brushMaskHorizontal* u_brushAlpha;
 		gl_FragColor = vec4(1.,0.,0.,0.1);
 		gl_FragColor= vec4(color
 						+colorVarient1*colorVarientAmp ,alpha);
-		//gl_FragColor = vec4(vec3(u_brushColorVariant),1.);
 		
 	}
 `

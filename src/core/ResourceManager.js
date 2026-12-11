@@ -1,7 +1,6 @@
-// 重複使用 p5.Graphics：換風格時筆刷的畫布還回池子，下一組筆刷直接拿去用，不必重建
 class ResourceManager {
   constructor() {
-    this.graphicsPool = new Map();  // "寬x高" -> { available: [], inUse: [] }
+    this.graphicsPool = new Map();
   }
 
   acquireGraphics(width, height) {

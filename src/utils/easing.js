@@ -1,5 +1,3 @@
-// 緩動曲線：t 介於 0 到 1
-
 function easeOutSine( t ) {
     return Math.sin( t * ( Math.PI / 2 ) );
 }

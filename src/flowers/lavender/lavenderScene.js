@@ -1,7 +1,3 @@
-// 薰衣草花朵生成系統
-// 流程: 風格選擇 → 粒子生成 → 花莖生長 → 花朵經放 → 花蕊生成
-// 技術: 3D向量數學、柏林噪聲、粒子系統、回調鏈控制
-
 window.styleManager = new LavenderStyleManager();
 window.styleManager.initializeDefault = function() {
   this.switchToStyle('default');
@@ -16,39 +12,35 @@ function generateFlowers(options = {}) {
   lavenderFlower.generateFlowers(options);
 }
 
-// 花莖生成器：從根部往上長，長完在上段排出花穗
 class FlowerStemGenerator {
-  // 花莖粒子配置：S 曲線加上風吹
   static createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer, plantConfig = {}) {
     const scale = plantConfig.scale || 1.0;
     const curveIntensity = plantConfig.curveIntensity || 1.0;
     
     return {
-      p: pos.copy(),                        // 起始位置
-      vector: plantGrowthDirection,         // 生長方向向量
-      velocityShrinkFactor: 0.998,          // 速度衰減係數
-      radiusShrinkFactor: 0.997,            // 半徑衰減係數
-      acceleration: createVector(0, -0.005, 0), // 重力加速度
-      radius: random(15, 25) * scale,       // 根據景深調整粗細
-      color: color(100, 100, 100),          // 莖部顏色
-      preDelay: 0,                          // 延遲時間
-      renderJitter: 3 / scale,              // 遠景減少抖動
-      lifespan: random(30, 200) * scale,    // 根據景深調整長度
+      p: pos.copy(),
+      vector: plantGrowthDirection,
+      velocityShrinkFactor: 0.998,
+      radiusShrinkFactor: 0.997,
+      acceleration: createVector(0, -0.005, 0),
+      radius: random(15, 25) * scale,
+      color: color(100, 100, 100),
+      preDelay: 0,
+      renderJitter: 3 / scale,
+      lifespan: random(30, 200) * scale,
       mainGraphics: plantDrawingLayer.graphics,
-      maxSegments: Math.ceil(12 * scale),   // 景深影響細節度
+      maxSegments: Math.ceil(12 * scale),
       brush: random(brushManager.getMixedBrush('plant')),
       brush2: random(brushManager.getMixedBrush('plant')),
       renderType: "brushImageLerp",
       speedLimit: 3,
       isBrushRotateFollowVelocity: true,
-      recordHistory: true,                  // endCallback 沿路徑排花穗
-      curvePhase: random(TWO_PI),           // S曲線相位
-      curveAmplitude: curveIntensity * random(0.3, 0.8), // S曲線幅度
+      recordHistory: true,
+      curvePhase: random(TWO_PI),
+      curveAmplitude: curveIntensity * random(0.3, 0.8),
 
-      // 花莖生長完畢時生成花穗
       endCallback: (_this) => {
         const spikeCount = int(random(8, 15));
-        // 花穗沿著莖實際走過的路徑排在上段 40%，由下往上開，不會浮在莖外面
         const path = _this.history;
         const last = path.length - 1;
 
@@ -70,7 +62,6 @@ class FlowerStemGenerator {
         }
       },
 
-      // S曲線生長和風動效果
       tick: (_this) => {
         const progress = 1 - (_this.lifespan / _this.originalLive);
         const sCurveOffset = sin(_this.curvePhase + progress * PI) * _this.curveAmplitude;
@@ -90,20 +81,16 @@ class FlowerStemGenerator {
     };
   }
 
-  // 生成花莖
   static generateStem(pos, plantConfig = {}) {
     colorMode(HSB);
 
-    // 計算植物生長方向
     let plantGrowthDirection = Rotation3D.rotateRandom(
       createVector(0, -random(0.9, 1) - 1, 0),
       random(radians(35))
     );
 
-    // 選擇繪製圖層
     let plantDrawingLayer = layerSystem.getRandomLayer();
 
-    // 創建花莖粒子配置並加入場景
     const particleConfig = this.createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer, plantConfig);
     sceneManager.addParticle(new Particle(particleConfig));
   }

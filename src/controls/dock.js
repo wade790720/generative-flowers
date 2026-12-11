@@ -1,4 +1,3 @@
-// 底部面板：切換花種（換頁）與風格，一次只顯示一種
 const DOCK_FLOWERS = [
   { type: 'Lycoris', label: '彼岸花', href: 'index.html' },
   { type: 'Lavender', label: '薰衣草', href: 'index.html?flower=lavender' }
@@ -26,9 +25,8 @@ function renderDock() {
     Object.assign(document.createElement('span'), { className: 'sep' }),
     ...sm.getAllStyles().map(s => {
       const b = document.createElement('button');
-      b.textContent = s.displayName.replace(/^[^\p{L}]+/u, ''); // 去掉名稱前的 emoji
+      b.textContent = s.displayName;
       b.setAttribute('aria-pressed', s.name === info.name);
-      // 手動選風格就停在這一種，不再自動輪播
       b.onclick = () => { sm.stopAutoRotation(); sm.switchToStyle(s.name); };
       return b;
     }),
@@ -36,7 +34,7 @@ function renderDock() {
       const b = document.createElement('button');
       b.textContent = sm.isRotating ? '暫停輪播' : '開始輪播';
       b.setAttribute('aria-pressed', sm.isRotating);
-      b.onclick = () => sm.toggleRotation();  // toggleRotation 會觸發 stylechange 重畫面板
+      b.onclick = () => sm.toggleRotation();
       return b;
     })()
   );

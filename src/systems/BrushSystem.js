@@ -1,4 +1,3 @@
-// 畫刷系統 - 管理畫刷實例與 Canvas 資源池
 class BrushSystem {
   constructor() {
     this.sharedCanvas = createGraphics(300, 300, WEBGL);
@@ -8,11 +7,9 @@ class BrushSystem {
       premultipliedAlpha: false
     });
     
-    // 使用統一資源管理器
     this.resourceManager = getResourceManager();
   }
 
-  // 創建畫刷實例
   createBrush(args) {
     return new Brush({
       ...args,
@@ -22,19 +19,16 @@ class BrushSystem {
     });
   }
 
-  // 獲取 Canvas - 使用統一資源管理器
   acquireCanvas(size) {
     return this.resourceManager.acquireGraphics(size, size);
   }
 
-  // 釋放 Canvas 回資源池
   releaseCanvas(canvas) {
     return this.resourceManager.releaseGraphics(canvas);
   }
 
 }
 
-// 畫刷類 - 單一畫刷實例管理
 class Brush {
   constructor(args) {
     const defaults = {
@@ -52,14 +46,11 @@ class Brush {
     };
     Object.assign(this, defaults, args);
 
-    // 使用共享的 shader 而不是創建新的
     this.brushShader = args.brushShader;
-    // 從池中獲取 canvas
     this.brushImage = this.brushSystem.acquireCanvas(this.brushCanvasSize);
     this.updateBrushImage();
   }
 
-  // 銷毀筆刷時釋放 canvas
   dispose() {
     if (this.brushImage && this.brushSystem) {
       this.brushSystem.releaseCanvas(this.brushImage);
@@ -99,10 +90,9 @@ function mergeBrushHeads(brush1, brush2) {
   const brushImage2 = brush2.getImage();
   const mergedCanvasSize = max(brushImage1.width, brushImage2.width, brushImage1.height, brushImage2.height) * 1.5;
   
-  // 使用 brushSystem 的 canvas 池而不是直接創建
   const mergedBrush = brushSystem.acquireCanvas(mergedCanvasSize);
   
-  mergedBrush.clear(); // 清理之前的內容
+  mergedBrush.clear();
   mergedBrush.blendMode(MULTIPLY);
   mergedBrush.push();
   mergedBrush.translate(mergedCanvasSize / 2, mergedCanvasSize / 2);
@@ -112,7 +102,6 @@ function mergeBrushHeads(brush1, brush2) {
   mergedBrush.image(brushImage2, random(-0.5, 0.5) * mergedCanvasSize, random(-0.5, 0.5) * mergedCanvasSize, brushImage2.width, brushImage2.width);
   mergedBrush.pop();
 
-  // 包裝返回物件，包含清理方法
   return {
     getImage: () => mergedBrush,
     dispose: () => brushSystem.releaseCanvas(mergedBrush),

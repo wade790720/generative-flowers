@@ -1,5 +1,3 @@
-// 各花種共用的畫刷管理器與花朵生成器基礎類別
-
 class FlowerBrushManager {
   constructor(styleConfig = {}) {
     this.brushes = {};
@@ -7,7 +5,6 @@ class FlowerBrushManager {
     this.brushConfigs = styleConfig;
   }
 
-  // 更新風格配置 - 不清除現有畫刷，允許重用
   updateStyle(styleConfig) {
     this.brushConfigs = styleConfig;
   }
@@ -23,7 +20,6 @@ class FlowerBrushManager {
     return brushSystem.createBrush(settings);
   }
 
-  // 依設定的 count 建立畫刷
   _generateBrushSet(config, colorType) {
     const brushes = [];
     for (let i = 0; i < config.count; i++) {
@@ -32,19 +28,15 @@ class FlowerBrushManager {
     return brushes;
   }
 
-  // 生成混合畫刷 - 優化數量
   _generateMixedBrushes(brush1, brush2, count = 2) {
     return Array.from({ length: count }).map(() =>
       mergeBrushHeads(random(brush1), random(brush2))
     );
   }
 
-  // 換風格時重建所有畫刷
   initializeAllBrushes() {
-    // 舊風格的畫刷不會再用到，先把畫布還回資源池，否則每換一次風格就多佔幾十 MB
     [...Object.values(this.brushes), ...Object.values(this.mixedBrushes)].flat().forEach(b => b.dispose());
 
-    // 風格設定裡的 brushColor 都用 HSB 寫，建立筆刷前必須先切到 HSB
     colorMode(HSB);
 
     this.brushes = {};
@@ -59,7 +51,6 @@ class FlowerBrushManager {
     this._generateBasicMixedBrushes();
   }
 
-  // 生成基本混合效果 - 子類別可以重寫
   _generateBasicMixedBrushes() {
     const colorKeys = Object.keys(this.brushes);
     if (colorKeys.includes('green')) {
@@ -67,28 +58,23 @@ class FlowerBrushManager {
     }
   }
 
-  // 獲取指定類型的畫刷
   getBrush(type) {
     return this.brushes[type] || [];
   }
 
-  // 獲取混合畫刷
   getMixedBrush(type) {
     return this.mixedBrushes[type] || [];
   }
 
-  // 獲取隨機花瓣畫刷組合 - 基礎版本，子類別可以重寫
   getRandomPetalBrushes() {
     const availableOptions = [];
     
-    // 基本色彩選項
     Object.keys(this.brushes).forEach(key => {
       if (this.brushes[key] && this.brushes[key].length > 0) {
         availableOptions.push(this.brushes[key]);
       }
     });
     
-    // 混合色彩選項
     Object.keys(this.mixedBrushes).forEach(key => {
       if (this.mixedBrushes[key] && this.mixedBrushes[key].length > 0) {
         availableOptions.push(this.mixedBrushes[key]);
@@ -103,19 +89,16 @@ class FlowerBrushManager {
   }
 }
 
-// 通用花朵生成器基礎類別
 class BaseFlowerGenerator {
   constructor(brushManager) {
     this.brushManager = brushManager;
   }
 
-  // 生成花朵 - 基礎結構，子類別可以重寫
   generateFlower(stemParticle) {
     const flowerParams = this._calculateFlowerParameters(stemParticle);
     this._generatePetals(stemParticle, flowerParams);
   }
 
-  // 計算花朵參數 - 基礎版本，子類別可以重寫
   _calculateFlowerParameters(stemParticle) {
     return {
       flowerScale: random(0.5, 0.8) / 2,

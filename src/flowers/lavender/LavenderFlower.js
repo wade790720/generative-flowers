@@ -1,12 +1,8 @@
-// LavenderFlower - 薰衣草專用類別
-// 實現薰衣草特有的邏輯
-
 class LavenderFlower {
   constructor() {
     this.brushManager = new LavenderBrushManager();
   }
 
-  // 薰衣草專用花朵生成
   generateFlowers(options = {}) {
     const {
       flowerCount = 40,
@@ -21,10 +17,9 @@ class LavenderFlower {
     this._generateScatteredMode(flowerCount, position, centerX, centerZ);
   }
 
-  // 散佈模式：使用斐波那契螺旋分布
   _generateScatteredMode(flowerCount, position, centerX, centerZ) {
     Array.from({ length: flowerCount }).forEach((_, i) => {
-      const angle = i * 2.399; // 黃金角
+      const angle = i * GOLDEN_ANGLE;
       const radius = sqrt(i) * 25;
       
       const layerDepth = (sin(angle * 0.5) + 1) * 0.5;
@@ -40,7 +35,6 @@ class LavenderFlower {
     });
   }
 
-  // 生成單株薰衣草植物
   generateSinglePlant(pos, layerInfo) {
     const plantConfig = {
       scale: layerInfo.scale,
@@ -52,15 +46,12 @@ class LavenderFlower {
 
 }
 
-// 薰衣草專用畫刷管理器
 class LavenderBrushManager extends FlowerBrushManager {
-  // 初始化薰衣草特有的混合畫刷
   _generateBasicMixedBrushes() {
     super._generateBasicMixedBrushes();
     
     const colorKeys = Object.keys(this.brushes);
     
-    // 薰衣草特色混合
     if (colorKeys.includes('purple') && colorKeys.includes('white')) {
       this.mixedBrushes.purpleWhite = this._generateMixedBrushes(this.brushes.purple, this.brushes.white);
     }
@@ -70,16 +61,13 @@ class LavenderBrushManager extends FlowerBrushManager {
     
   }
 
-  // 薰衣草專用花瓣畫刷選擇
   getRandomPetalBrushes() {
     const availableOptions = [];
     
-    // 基本色彩選項
     if (this.brushes.purple) availableOptions.push(this.brushes.purple);
     if (this.brushes.white) availableOptions.push(this.brushes.white);
     if (this.mixedBrushes.purpleWhite) availableOptions.push(this.mixedBrushes.purpleWhite);
     
-    // 如果沒有找到合適的選項，回退到基本配色
     if (availableOptions.length === 0) {
       return this.brushes.purple || this.brushes.white || [];
     }
@@ -88,25 +76,21 @@ class LavenderBrushManager extends FlowerBrushManager {
   }
 }
 
-// 薰衣草專用花朵生成器
 class LavenderFlowerGenerator extends BaseFlowerGenerator {
-  // 薰衣草特有的花朵參數計算
   _calculateFlowerParameters(stemParticle) {
     const baseParams = super._calculateFlowerParameters(stemParticle);
     
-    // 薰衣草特色調整：花穗向上且內彎
     const vc1_tilted = p5.Vector.lerp(baseParams.vc1, stemParticle.vector, random(-0.4, -0.2)).normalize();
     
     return {
       ...baseParams,
       vc1_tilted,
-      petalCount: int(random(12, 24)),  // 薰衣草花穗：密集花瓣
-      flowerRadius: random(15, 35),     // 較小半徑，更密集
-      rotateFactor: random(0.2, 0.6)    // 較穩定的旋轉
+      petalCount: int(random(12, 24)),
+      flowerRadius: random(15, 35),
+      rotateFactor: random(0.2, 0.6)
     };
   }
 
-  // 薰衣草特有的花瓣生成
   _generatePetals(stemParticle, flowerParams) {
     for (let i = 0; i < flowerParams.petalCount; i++) {
       const vc_final = Rotation3D.rotateRandom(
@@ -119,10 +103,9 @@ class LavenderFlowerGenerator extends BaseFlowerGenerator {
       );
 
       const petalConfig = this._createPetalParticleConfig(
-        stemParticle, flowerParams, vc_final, -0.8, 0.995  // 向內彎曲
+        stemParticle, flowerParams, vc_final, -0.8, 0.995
       );
 
-      // 薰衣草花瓣動畫
       petalConfig.tick = (_this) => {
         this._applyPetalRotation(_this, flowerParams, vc_final);
       };
@@ -131,7 +114,6 @@ class LavenderFlowerGenerator extends BaseFlowerGenerator {
     }
   }
 
-  // 創建花瓣粒子配置
   _createPetalParticleConfig(stemParticle, flowerParams, vc_final, vectorMultiplier, shrinkFactor) {
     const _r = flowerParams.flowerRadius * flowerParams.flowerScale;
     const brushes = this.brushManager.getRandomPetalBrushes();
@@ -149,7 +131,6 @@ class LavenderFlowerGenerator extends BaseFlowerGenerator {
       brush: random(brushes),
       brush2: random(brushes),
       brushLerpMap: k => easeOutQuad(k),
-      // 花瓣小又慢，8 段幾乎疊在同一處；薰衣草花瓣數是彼岸花的十倍，段數直接決定 FPS
       maxSegments: 3,
       renderType: "brushImageLerp",
       renderJitter: 1,
@@ -162,7 +143,6 @@ class LavenderFlowerGenerator extends BaseFlowerGenerator {
     };
   }
 
-  // 應用花瓣旋轉動畫
   _applyPetalRotation(particle, flowerParams, vc_final) {
     let amp = 1 / pow(map(particle.lifespan / particle.originalLive, 1, 0, 3, 0.3), 2) / 10 * flowerParams.rotateFactor;
     particle.vector = Rotation3D.rotateInPlane(flowerParams.flowerCenterV, vc_final, particle.vector, amp);

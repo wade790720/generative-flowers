@@ -13,7 +13,6 @@ class DebugManager {
     layerSystem.clearAllLayer();
     mainGraphics.clear();
     
-    // 從場景狀態中取得角度和相機資訊
     const angles = sceneState.angles || { angleX: 0, angleY: 0, angleZ: 0 };
     const camera = sceneState.camera || { position: createVector(0, 0, -200), fov: 1000, zoom: 1 };
     

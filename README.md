@@ -158,7 +158,7 @@ generative-flowers/
 
 改完程式後，用本機伺服器開啟頁面，在主控台執行 `await import('./tools/selftest.js')`，它會連續換風格、觸發視窗縮放、開關除錯模式，確認畫布沒有越用越多、動畫沒有停住、過程中沒有錯誤。
 
-只整理程式、不打算改變畫面時，可以用 `snapshot.js` 對照修改前後的畫面。它固定亂數種子、`frameCount`、圖層漂移與滑鼠位置，畫完 600 格後回傳畫面的雜湊值，在修改前後的版本各執行一次 `(await import('./tools/snapshot.js')).default('crystal')`，雜湊相同就代表每個像素都一樣。
+只整理程式、不打算改變畫面時，可以用 `snapshot.js` 對照修改前後的畫面。它固定亂數種子、`frameCount`、圖層漂移與滑鼠位置，畫完 600 格後回傳畫面的雜湊值，在修改前後的版本各執行一次 `(await import('./tools/snapshot.js?' + Date.now())).default('crystal')`，網址後面加時間是為了避開快取，每次執行前都要先重新整理頁面，雜湊相同就代表每個像素都一樣。
 
 ### 命名規範
 

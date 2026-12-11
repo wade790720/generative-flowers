@@ -4,40 +4,31 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Generative Flowers</title>
-    <!-- 1. 第三方函式庫 - 必須最先載入 -->
     <script src="lib/p5.min.js" type="text/javascript"></script>
 
-    <!-- 2. 工具模組 - 基礎函數，被其他模組依賴 -->
     <script src="src/utils/vector3d.js" type="text/javascript"></script>
     <script src="src/utils/easing.js" type="text/javascript"></script>
     <script src="src/utils/shader.js" type="text/javascript"></script>
 
-    <!-- 3. 工具模組 - 核心配置 -->
     <script src="src/core/AppConfig.js" type="text/javascript"></script>
 
-    <!-- 4. 資源管理系統 - 必須在其他系統前載入 -->
     <script src="src/core/ResourceManager.js" type="text/javascript"></script>
     
-    <!-- 5. 系統模組 - 核心功能組件 -->
     <script src="src/systems/BrushSystem.js" type="text/javascript"></script>
     <script src="src/systems/LayerSystem.js" type="text/javascript"></script>
     <script src="src/systems/Particle.js" type="text/javascript"></script>
 
-    <!-- 6. 控制模組 - 輸入處理和調試工具 -->
     <script src="src/controls/Controls.js" type="text/javascript"></script>
     <script src="src/controls/DebugManager.js" type="text/javascript"></script>
     <script src="src/controls/dock.js" type="text/javascript"></script>
 
-    <!-- 基礎風格管理器 - 必須在具體風格管理器前載入 -->
     <script src="src/core/BaseStyleManager.js" type="text/javascript"></script>
 
-    <!-- 7. 場景管理器 - 渲染邏輯協調器 -->
     <script src="src/core/SceneManager.js" type="text/javascript"></script>
 
-    <!-- 8. 花朵基礎類別 - 必須在具體花朵類別前載入 -->
     <script src="src/flowers/FlowerBase.js" type="text/javascript"></script>
 
-    <!-- 9. 依網址 ?flower= 載入花種（預設彼岸花）；動態插入的 script 會延後 load 事件，p5 在那之後才呼叫 setup -->
+    <!-- 動態插入的 script 會延後 window load 事件，p5 等 load 之後才呼叫 setup -->
     <script>
       (() => {
         const FLOWERS = { lycoris: 'Lycoris', lavender: 'Lavender' };
@@ -53,10 +44,8 @@
       })();
     </script>
 
-    <!-- 10. 主程式入口 - 應用程式生命週期管理，最後載入 -->
     <script src="src/core/main.js" type="text/javascript"></script>
     <style>
-      /* 畫布固定 1000x1000 繪製，CSS 等比例縮進視窗 */
       body { margin: 0; height: 100vh; display: grid; place-items: center; background: #000; overflow: hidden; }
       canvas { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; }
       #dock { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; max-width: calc(100vw - 32px); padding: 6px; border-radius: 12px; background: rgb(20 20 20 / 0.75); backdrop-filter: blur(8px); font: 13px/1 system-ui, sans-serif; }
