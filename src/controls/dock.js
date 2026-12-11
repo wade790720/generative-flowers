@@ -36,7 +36,7 @@ function renderDock() {
       const b = document.createElement('button');
       b.textContent = sm.isRotating ? '暫停輪播' : '開始輪播';
       b.setAttribute('aria-pressed', sm.isRotating);
-      b.onclick = () => { sm.toggleRotation(); renderDock(); };
+      b.onclick = () => sm.toggleRotation();  // toggleRotation 會觸發 stylechange 重畫面板
       return b;
     })()
   );

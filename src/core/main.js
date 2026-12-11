@@ -51,12 +51,7 @@ function initializeScene() {
   
   sceneManager.initialize();
   
-  // 初始化風格管理器
-  if (window.styleManager && typeof window.styleManager.initializeDefault === 'function') {
-    window.styleManager.initializeDefault();
-  } else {
-    console.warn('[ERROR] StyleManager not found or initializeDefault method missing');
-  }
+  styleManager.initializeDefault();
 }
 
 // 主渲染循環

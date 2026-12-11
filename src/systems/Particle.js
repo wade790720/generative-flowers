@@ -1,6 +1,6 @@
 class Particle {
   constructor(config = {}) {
-    this.state = {
+    const defaults = {
       // 基本屬性配置
       randomId: random(50000),
       mainGraphics: mainGraphics,
@@ -21,6 +21,7 @@ class Particle {
       isBrushRotateFollowVelocity: true,
       brushAngleNoiseAmplitude: 0.2,
       history: [],
+      recordHistory: false,  // 只有要沿路徑排花穗的花莖需要；除錯模式全部都記
 
       // 生命週期相關配置
       isAlive: true,
@@ -42,9 +43,7 @@ class Particle {
       velocityShrinkFactor: 0.995
     };
 
-    // 合併配置
-    this.state = { ...this.state, ...config };
-    Object.entries(this.state).forEach(([key, value]) => this[key] = value);
+    Object.assign(this, defaults, config);
 
     this.originalLive = this.lifespan;
     this.disposed = false;
@@ -61,10 +60,6 @@ class Particle {
       this.preDelay--;
       return;
     }
-    if (this.lifespan < 0) {
-      return;
-    }
-
     this.updateCount++;
     this.lastPosition = this.p.copy();
     this.p.add(this.vector);
@@ -74,9 +69,9 @@ class Particle {
     this.lifespan -= 1;
     this.radius *= this.radiusShrinkFactor;
 
-    // 記錄當前位置到歷史記錄(優化版)
-    let sampleRate = 4; // 提高至 4(降低頻率)
-    if ((frameCount + int(this.randomId)) % sampleRate == 0 && this.isAlive) {
+    const record = this.recordHistory || appConfig.debug;
+    // 每 4 幀記一次位置
+    if (record && (frameCount + int(this.randomId)) % 4 == 0) {
       this.history.push(this.p.copy());
     }
 
@@ -86,14 +81,15 @@ class Particle {
       const removeCount = this.history.length - this.historyCleanupThreshold;
       this.history.splice(0, removeCount);
     }
-    if (this.lifespan == this.originalLive - 1) {
+    if (record && this.lifespan == this.originalLive - 1) {
       this.history.push(this.p.copy());
     }
     if (this.radius < 0.1 || this.lifespan < 0) {
-      this.history.push(this.p.copy());
+      if (record) this.history.push(this.p.copy());
       if (this.endCallback) this.endCallback(this);
-      this.dispose(); // 自動釋放資源
+      this.dispose();
       this.isAlive = false;
+      return;  // 死掉的那一幀不再跑 tick
     }
 
     // 額外呼叫的更新輔助函數
@@ -271,32 +267,8 @@ class Particle {
     return radius;
   }
   
-  // 釋放粒子資源
+  // 標記為已釋放；下一次排序時會被移出場景
   dispose() {
-    if (this.disposed) return;
-    
-    // 清理歷史記錄
-    if (this.history && this.history.length > 0) {
-      this.history.length = 0; // 最快的清空方式
-    }
-    
-    // 清理向量引用
-    this.lastPosition = null;
-    this.p = null;
-    this.vector = null;
-    this.acceleration = null;
-    this.axis = null;
-    
-    // 清理渲染資源
-    this.p2D = null;
-    this.p2D2 = null;
-    this.brush = null;
-    this.brush2 = null;
-    
-    // 清理回調函數
-    this.tick = null;
-    this.endCallback = null;
-    
     this.disposed = true;
   }
   

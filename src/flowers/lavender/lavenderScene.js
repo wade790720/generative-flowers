@@ -41,6 +41,7 @@ class FlowerStemGenerator {
       renderType: "brushImageLerp",
       speedLimit: 3,
       isBrushRotateFollowVelocity: true,
+      recordHistory: true,                  // endCallback 沿路徑排花穗
       curvePhase: random(TWO_PI),           // S曲線相位
       curveAmplitude: curveIntensity * random(0.3, 0.8), // S曲線幅度
 

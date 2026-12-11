@@ -77,7 +77,7 @@ class SceneManager {
    * @returns {Array} 排序後的粒子陣列
    */
   sortParticles() {
-    // 死亡粒子的位置已釋放成 null，排序前一定要先移除（除錯模式也一樣）
+    // 死亡粒子不再更新，先移除再排序
     this.particles = this.particles.filter(particle => particle.isAlive);
     
     // 按距離排序（遠到近）實現 Z-buffer 效果；距離先算好，比較時不再建向量
