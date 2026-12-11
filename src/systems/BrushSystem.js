@@ -35,44 +35,6 @@ class BrushSystem {
     return this.resourceManager.releaseGraphics(canvas);
   }
 
-  // 清理資源池 - 程式結束時調用
-  dispose() {
-    // 清理所有畫刷
-    this.brushes.forEach(brush => brush.dispose());
-    this.brushes = [];
-    
-    // 清理共享資源
-    if (this.sharedCanvas && this.sharedCanvas.remove) {
-      this.sharedCanvas.remove();
-    }
-    
-  }
-
-  // 更新所有畫刷
-  updateAllBrushes() {
-    this.brushes.forEach(brush => brush.update());
-  }
-
-  // 獲取畫刷圖像
-  getBrushImage(index) {
-    return this.brushes[index]?.getImage() || null;
-  }
-
-  // 移除畫刷並釋放資源
-  removeBrush(brush) {
-    const index = this.brushes.indexOf(brush);
-    if (index > -1) {
-      brush.dispose(); // 釋放 Canvas
-      this.brushes.splice(index, 1);
-    }
-  }
-
-  // 清理所有畫刷
-  clear() {
-    this.brushes.forEach(brush => brush.dispose());
-    this.brushes = [];
-  }
-
 }
 
 // 畫刷類 - 單一畫刷實例管理
@@ -138,10 +100,6 @@ class Brush {
     if (color) this.brushColor = color;
     this.updateBrushImage();
   }
-}
-
-function generateBrushHead(args) {
-  return brushSystem.createBrush(args);
 }
 
 function mergeBrushHeads(brush1, brush2) {

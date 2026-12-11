@@ -36,17 +36,7 @@ function initializeLavender() {
   }
 }
 
-// 確保 StyleManager 初始化完成後再初始化 Lavender
-function waitForStyleManagerThenInitialize() {
-  if (typeof window !== 'undefined' && window.styleManager) {
-    initializeLavender();
-  } else {
-    setTimeout(waitForStyleManagerThenInitialize, 50);
-  }
-}
-
-// 開始初始化程序
-waitForStyleManagerThenInitialize();
+initializeLavender();
 
 // 【入口函數】主要花朵生成函數
 function generateFlowers(options = {}) {

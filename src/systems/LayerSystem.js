@@ -11,11 +11,7 @@ class Layer {
       position: createVector(0, 0),
       rotation: 0,
       scale: 1.02,
-      speed: random(0.01, 0.05),
       randomId: int(random(100000)),
-      noiseOffsetX: random(1000),
-      noiseOffsetY: random(1000),
-      noiseOffsetSize: random(1000),
       resourceManager: resourceManager  // 保存引用用於釋放
     };
     Object.assign(def, args);
@@ -29,21 +25,6 @@ class Layer {
     this.graphics.clear();
   }
 
-  // 釋放圖層資源
-  dispose() {
-    if (this.graphics && this.resourceManager) {
-      // 使用資源管理器釋放
-      this.resourceManager.releaseGraphics(this.graphics);
-      this.graphics = null;
-    } else if (this.graphics) {
-      // 備用方案：直接釋放
-      if (this.graphics.remove) {
-        this.graphics.remove();
-      }
-      this.graphics = null;
-    }
-  }
-
 }
 
 // 圖層系統 - 管理多個繪圖層
@@ -53,7 +34,6 @@ class LayerSystem {
     this.numLayers = numLayers;
     this.debug = debug;
     this.resourceManager = getResourceManager();
-    this.disposed = false;
     
     this.initLayers();
   }
@@ -68,11 +48,6 @@ class LayerSystem {
 
   // 新增圖層
   addLayer(name, zIndex = this.layers.length) {
-    if (this.disposed) {
-      console.warn('[LAYER] Cannot add layer to disposed LayerSystem');
-      return null;
-    }
-    
     let layer = new Layer({ 
       name: name, 
       zIndex: zIndex,
@@ -85,11 +60,6 @@ class LayerSystem {
 
   // 清空所有圖層
   clearAllLayer() {
-    if (this.disposed) {
-      console.warn('[LAYER] Cannot clear disposed LayerSystem');
-      return;
-    }
-    
     this.layers.forEach(layer => {
       try {
         layer.clear();
@@ -99,29 +69,6 @@ class LayerSystem {
     });
   }
 
-  // 釋放所有資源
-  dispose() {
-    if (this.disposed) {
-      console.warn('[LAYER] LayerSystem already disposed');
-      return;
-    }
-    
-    console.log(`[LAYER] Disposing ${this.layers.length} layers`);
-    
-    // 逐一釋放層級資源
-    this.layers.forEach((layer, index) => {
-      try {
-        layer.dispose();
-      } catch (error) {
-        console.error(`[LAYER] Error disposing layer ${index}:`, error);
-      }
-    });
-    
-    this.layers = [];
-    this.disposed = true;
-    console.log('[LAYER] LayerSystem disposed');
-  }
-
   // Z軸排序圖層
   sortLayers() {
     this.layers.sort((a, b) => a.zIndex - b.zIndex);
@@ -129,8 +76,6 @@ class LayerSystem {
 
   // 更新所有圖層位置
   update() {
-    if (this.disposed) return;
-    
     for (let layer of this.layers) {
       try {
         layer.position.x = sin(frameCount / 250 + layer.randomId + mouseX / 500) * width / 50;
@@ -144,8 +89,6 @@ class LayerSystem {
 
   // 繪製所有圖層
   draw(mainGraphics) {
-    if (this.disposed || !mainGraphics) return;
-    
     for (let i = 0; i < this.layers.length; i++) {
       let layer = this.layers[i];
       if (!layer || !layer.graphics) continue;
@@ -181,19 +124,11 @@ class LayerSystem {
     }
   }
 
-  // 獲取圖層數量  
-  get layerCount() {
-    return this.disposed ? 0 : this.layers.length;
-  }
   
-  // 檢查是否已釋放
-  get isDisposed() {
-    return this.disposed;
-  }
 
   // 隨機獲取圖層
   getRandomLayer(minZIndex = -Infinity, maxZIndex = Infinity) {
-    if (this.disposed || this.layers.length === 0) {
+    if (this.layers.length === 0) {
       return null;
     }
     

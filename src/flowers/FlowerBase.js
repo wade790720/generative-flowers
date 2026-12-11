@@ -15,40 +15,15 @@ class FlowerBrushManager {
     this.mixedBrushes = {};
     this.brushConfigs = styleConfig;
     
-    // 動態畫刷池配置
-    this.maxBrushesPerType = 3;  // 每種類型最多保留3個畫刷
-    this.brushPool = new Map();  // 閒置畫刷池
-    this.activeBrushes = new Map(); // 當前使用的畫刷
-    this.brushStats = new Map();    // 畫刷使用統計
+    this.maxBrushesPerType = 3;  // 每種顏色最多建立幾支畫刷
   }
 
   // 更新風格配置 - 不清除現有畫刷，允許重用
   updateStyle(styleConfig) {
     this.brushConfigs = styleConfig;
-    console.log('[BRUSHMANAGER] Style updated, using dynamic brush pool');
   }
 
-  // 動態獲取畫刷 - 按需創建和池化管理
-  _getBrushDynamic(colorType, config) {
-    const poolKey = `${colorType}`;
-    
-    // 檢查是否有閒置畫刷可用
-    if (this.brushPool.has(poolKey) && this.brushPool.get(poolKey).length > 0) {
-      const brush = this.brushPool.get(poolKey).pop();
-      console.log(`[BRUSHPOOL] Reused brush for ${colorType}`);
-      return brush;
-    }
-    
-    // 檢查是否達到該類型的上限
-    const activeCount = this.activeBrushes.get(poolKey) || 0;
-    if (activeCount >= this.maxBrushesPerType) {
-      // 返回現有的畫刷
-      if (this.brushes[colorType] && this.brushes[colorType].length > 0) {
-        return random(this.brushes[colorType]);
-      }
-    }
-    
-    // 創建新畫刷
+  _createBrush(config) {
     const settings = { ...config.settings };
     if (typeof settings.brushColor === 'function') {
       settings.brushColor = settings.brushColor();
@@ -56,16 +31,7 @@ class FlowerBrushManager {
     if (typeof settings.brushNoiseScale === 'function') {
       settings.brushNoiseScale = settings.brushNoiseScale();
     }
-    
-    if (typeof brushSystem !== 'undefined' && brushSystem.createBrush) {
-      const newBrush = brushSystem.createBrush(settings);
-      this.activeBrushes.set(poolKey, activeCount + 1);
-      console.log(`[BRUSHPOOL] Created new brush for ${colorType}, total: ${activeCount + 1}`);
-      return newBrush;
-    } else {
-      console.warn('[ERROR] BrushSystem not available, cannot create brush');
-      return null;
-    }
+    return brushSystem.createBrush(settings);
   }
 
   // 生成指定數量的畫刷 - 使用動態池
@@ -74,12 +40,8 @@ class FlowerBrushManager {
     const targetCount = Math.min(config.count, this.maxBrushesPerType);
     
     for (let i = 0; i < targetCount; i++) {
-      const brush = this._getBrushDynamic(colorType, config);
-      if (brush) {
-        brushes.push(brush);
-      }
+      brushes.push(this._createBrush(config));
     }
-    
     return brushes;
   }
 
@@ -92,8 +54,6 @@ class FlowerBrushManager {
 
   // 初始化所有畫刷 - 動態池化版本
   initializeAllBrushes() {
-    console.log('[BRUSHMANAGER] Initializing brushes with dynamic pool system');
-
     // 舊風格的畫刷不會再用到，先把畫布還回資源池，否則每換一次風格就多佔幾十 MB
     [...Object.values(this.brushes), ...Object.values(this.mixedBrushes)].flat().forEach(b => b.dispose());
     if (typeof brushSystem !== 'undefined') brushSystem.brushes = brushSystem.brushes.filter(b => b.brushImage);
@@ -114,20 +74,6 @@ class FlowerBrushManager {
 
     // 生成基本混合效果（減少數量）
     this._generateBasicMixedBrushes();
-    
-    this._logBrushStats();
-  }
-
-  // 記錄畫刷統計
-  _logBrushStats() {
-    let totalBrushes = 0;
-    Object.values(this.brushes).forEach(brushArray => {
-      totalBrushes += brushArray.length;
-    });
-    Object.values(this.mixedBrushes).forEach(brushArray => {
-      totalBrushes += brushArray.length;
-    });
-    console.log(`[BRUSHMANAGER] Total brushes created: ${totalBrushes} (target: max ${this.maxBrushesPerType * 5})`);
   }
 
   // 生成基本混合效果 - 子類別可以重寫

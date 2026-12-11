@@ -80,12 +80,10 @@ class SceneManager {
     // 死亡粒子的位置已釋放成 null，排序前一定要先移除（除錯模式也一樣）
     this.particles = this.particles.filter(particle => particle.isAlive);
     
-    // 按距離排序（遠到近）實現 Z-buffer 效果
-    return this.particles.sort((p1, p2) => {
-      let dist1 = p5.Vector.sub(p1.p, this.cameraPosition).magSq();
-      let dist2 = p5.Vector.sub(p2.p, this.cameraPosition).magSq();
-      return dist2 - dist1;
-    });
+    // 按距離排序（遠到近）實現 Z-buffer 效果；距離先算好，比較時不再建向量
+    const cam = this.cameraPosition;
+    const dist = new Map(this.particles.map((p) => [p, (p.p.x - cam.x) ** 2 + (p.p.y - cam.y) ** 2 + (p.p.z - cam.z) ** 2]));
+    return this.particles.sort((p1, p2) => dist.get(p2) - dist.get(p1));
   }
 
   /**

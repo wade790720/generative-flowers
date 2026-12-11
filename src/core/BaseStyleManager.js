@@ -171,30 +171,8 @@ class BaseStyleManager {
   
   // === 工具方法 ===
   
-  // 檢查風格是否存在
-  hasStyle(styleName) {
-    return this.styles.hasOwnProperty(styleName);
-  }
   
-  // 獲取風格配置
-  getStyleConfig(styleName) {
-    return this.styles[styleName]?.config || null;
-  }
   
-  // 設定輪播間隔
-  setRotationInterval(interval) {
-    this.rotationInterval = interval;
-    if (this.isRotating) {
-      this.stopAutoRotation();
-      this.startAutoRotation();
-    }
-  }
   
-  // 銷毀管理器
-  destroy() {
-    this.stopAutoRotation();
-    this.brushManager = null;
-    console.log('[SYSTEM] ' + this.flowerType + ' StyleManager destroyed');
-  }
 }
 

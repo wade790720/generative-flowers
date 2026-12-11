@@ -104,21 +104,3 @@ function keyPressed() {
   // s 鍵：存圖
   controls.handleKeyPressed();
 }
-
-// 頁面卸載清理
-window.addEventListener('beforeunload', () => {
-  if (brushSystem) {
-    brushSystem.dispose();
-  }
-  if (layerSystem) {
-    layerSystem.dispose();
-  }
-  if (mainGraphics) {
-    releaseGraphics(mainGraphics);
-    mainGraphics = null;
-  }
-  // 清理定時器
-  if (window.styleManager && typeof window.styleManager.stopAutoRotation === 'function') {
-    window.styleManager.stopAutoRotation();
-  }
-});

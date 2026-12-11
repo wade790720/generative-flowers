@@ -32,17 +32,7 @@ function initializeLycoris() {
   }
 }
 
-// 確保 StyleManager 初始化完成後再初始化 Lycoris
-function waitForStyleManagerThenInitialize() {
-  if (typeof window !== 'undefined' && window.styleManager) {
-    initializeLycoris();
-  } else {
-    setTimeout(waitForStyleManagerThenInitialize, 50);
-  }
-}
-
-// 開始初始化程序
-waitForStyleManagerThenInitialize();
+initializeLycoris();
 
 // 主花朵生成函數
 function generateFlowers(options = {}) {

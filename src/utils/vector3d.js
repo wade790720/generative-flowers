@@ -112,24 +112,6 @@ class Rotation3D {
   }
 }
 
-class Camera3D {
-  /**
-   * 設定攝影機視角
-   */
-  static lookAt(point, cameraPos, target, up = createVector(0, 1, 0)) {
-    const zAxis = p5.Vector.sub(cameraPos, target).normalize();
-    const xAxis = p5.Vector.cross(up, zAxis).normalize();
-    const yAxis = p5.Vector.cross(zAxis, xAxis);
-    const relativePoint = p5.Vector.sub(point, cameraPos);
-
-    return createVector(
-      relativePoint.dot(xAxis),
-      relativePoint.dot(yAxis),
-      relativePoint.dot(zAxis)
-    );
-  }
-}
-
 class Graphics3D {
   static CROSSHAIR_LENGTH = 30;
   static AXIS_LENGTH = 1000;
@@ -190,7 +172,7 @@ class Graphics3D {
    * 繪製3D線段
    */
   static draw3DLine(start, end, col, angleX = 0, angleY = 0, angleZ = 0, cameraPosition = null, fov = 1000, zoom = 1) {
-    const graphics = layerSystem.getLayerByIndex(0).graphics || mainGraphics;
+    const graphics = layerSystem.layers[0].graphics || mainGraphics;
     graphics.push();
     graphics.stroke(col);
     graphics.strokeWeight(1);

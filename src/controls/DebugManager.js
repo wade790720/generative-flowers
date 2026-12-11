@@ -8,11 +8,6 @@ class DebugManager {
     this.isEnabled = enabled;
   }
 
-  toggleEnabled() {
-    this.isEnabled = !this.isEnabled;
-    return this.isEnabled;
-  }
-
   preRender(layerSystem, mainGraphics, sceneState = {}) {
     if (!this.isEnabled) return;
     

@@ -28,14 +28,6 @@ class AppConfig {
     };
   }
 
-  setFov(value) {
-    this.fov = value;
-  }
-
-  setZoom(value) {
-    this.zoom = value;
-  }
-
   toggleDebug() {
     this.debug = !this.debug;
     return this.debug;
