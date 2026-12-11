@@ -1,13 +1,13 @@
 const LYCORIS_STYLES = {
   default: {
     name: '經典',
+    background: '#0b0605',
+    glow: '#2a0f0c',
     config: {
       green: {
         count: 3,
         settings: {
-          brushColor: () => color(random(60, 115) + random() * random() * 10,
-            random(80, 85) + random() * random() * 10,
-            random(10, 60) + random() * random() * 20),
+          brushColor: () => color(random(80, 120), random(45, 60), random(12, 38)),
           brushAlpha: 1,
           brushNoiseScale: () => random(10, 300),
           brushColorVariant: 0.6,
@@ -69,6 +69,7 @@ const LYCORIS_STYLES = {
   crystal: {
     name: '透白',
     background: '#070b16',
+    glow: '#16223c',
     config: {
       green: {
         count: 3,

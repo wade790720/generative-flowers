@@ -58,9 +58,13 @@ class SceneManager {
   }
 
   applyPostProcessing(mainGraphics, layerSystem, overAllTexture) {
+    const style = window.styleManager?.currentStyle;
+    const bg = style?.background ?? 0;
+
     push();
     drawingContext.globalAlpha = 1;
-    background(window.styleManager?.currentStyle?.background ?? 0);
+    background(bg);
+    if (style?.glow) this.applyGlow(style.glow);
     mainGraphics.clear();
     mainGraphics.blendMode(BLEND);
     layerSystem.update();
@@ -70,25 +74,58 @@ class SceneManager {
 
     push();
     this.applyBlendEffects(mainGraphics);
-    if (window.styleManager?.currentStyle?.invert) this.applyInvert();
+    this.applyGroundFade(bg);
+    if (style?.invert) this.applyInvert();
+    this.applyVignette();
     this.applyTextureOverlay(overAllTexture);
     pop();
+  }
+
+  fillGradient(gradient, stops) {
+    stops.forEach(([at, css]) => gradient.addColorStop(at, css));
+    drawingContext.filter = "none";
+    drawingContext.globalAlpha = 1;
+    drawingContext.fillStyle = gradient;
+    drawingContext.fillRect(0, 0, width, height);
+  }
+
+  // 花叢背後的一團霧光，讓背景不是一片平的底色
+  applyGlow(glow) {
+    const [r, g, b] = color(glow).levels;
+    this.fillGradient(
+      drawingContext.createRadialGradient(width * 0.42, height * 0.5, 0, width * 0.42, height * 0.5, width * 0.62),
+      [[0, `rgba(${r},${g},${b},1)`], [0.55, `rgba(${r},${g},${b},0.35)`], [1, `rgba(${r},${g},${b},0)`]]
+    );
   }
 
   applyBlendEffects(mainGraphics) {
     rectMode(CORNER);
     blendMode(SCREEN);
+    drawingContext.filter = "blur(24px)";
+    drawingContext.globalAlpha = 0.3;
+    image(mainGraphics, 0, 0);
+
     drawingContext.filter = "blur(2px)";
     drawingContext.globalAlpha = 0.25;
     image(mainGraphics, 0, 0);
-    
+
     drawingContext.globalAlpha = 0.25;
     blendMode(BURN);
     image(mainGraphics, 0, 0);
   }
 
+  // 花莖往下溶進底色，不被畫布下緣一刀切斷
+  applyGroundFade(bg) {
+    const [r, g, b] = color(bg).levels;
+    blendMode(BLEND);
+    this.fillGradient(
+      drawingContext.createLinearGradient(0, height * 0.7, 0, height),
+      [[0, `rgba(${r},${g},${b},0)`], [1, `rgba(${r},${g},${b},1)`]]
+    );
+  }
+
   applyInvert() {
-    drawingContext.filter = "";
+    drawingContext.filter = "none";
     drawingContext.globalAlpha = 1;
     blendMode(DIFFERENCE);
     noStroke();
@@ -96,8 +133,16 @@ class SceneManager {
     rect(0, 0, width, height);
   }
 
+  applyVignette() {
+    blendMode(MULTIPLY);
+    this.fillGradient(
+      drawingContext.createRadialGradient(width / 2, height * 0.45, width * 0.25, width / 2, height * 0.45, width * 0.8),
+      [[0, '#ffffff'], [1, '#b9b2aa']]
+    );
+  }
+
   applyTextureOverlay(overAllTexture) {
-    drawingContext.filter = "";
+    drawingContext.filter = "none";
     drawingContext.globalAlpha = 0.6;
     blendMode(MULTIPLY);
     image(overAllTexture, 0, 0, width, height);
