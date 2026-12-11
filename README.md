@@ -1,5 +1,10 @@
 # Lycoris
 
+[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-222?logo=github)](https://wade790720.github.io/lycoris/)
+[![Pages](https://github.com/wade790720/lycoris/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/wade790720/lycoris/actions/workflows/pages/pages-build-deployment)
+[![p5.js](https://img.shields.io/badge/p5.js-1.11.1-ED225D?logo=p5dotjs&logoColor=white)](https://p5js.org/)
+[![Last commit](https://img.shields.io/github/last-commit/wade790720/lycoris)](https://github.com/wade790720/lycoris/commits/main)
+
 用 p5.js 粒子筆刷即時生長的 3D 花朵生成藝術，目前有彼岸花與薰衣草兩件作品。
 
 線上觀看：[彼岸花](https://wade790720.github.io/lycoris/)、[薰衣草](https://wade790720.github.io/lycoris/?flower=lavender)
@@ -16,7 +21,7 @@
 
 ## 背景
 
-這個專案從 `art-flowers-2024` 一系列單檔 p5.js 花朵草稿演化而來。當時每件作品都各自複製一份筆刷、粒子與 3D 函式，這裡把它們整理成共用的引擎，讓不同花種只需要寫自己的形態與配色。
+筆刷、粒子、圖層與 3D 投影是所有花種共用的引擎，每種花只需要寫自己的形態與配色。
 
 每一片花瓣、每一根花蕊都是一顆 3D 粒子，沿著向量生長、旋轉、縮小，每一幀用動態產生的筆刷紋理把軌跡畫進圖層。圖層以 SCREEN 混合模式疊加，所以亮度只增不減，後製再以 25% 不透明度疊上一層模糊的 SCREEN 與一層 BURN，最後以 60% 不透明度用 MULTIPLY 疊上紙紋圖。
 
@@ -136,7 +141,7 @@ lycoris/
     │   ├── easing.js
     │   └── shader.js
     └── flowers/
-        ├── FlowerBase.js      # 花朵、畫刷、生成器基礎類別
+        ├── FlowerBase.js      # 共用的畫刷管理器與花朵生成器
         ├── lycoris/
         │   ├── LycorisFlower.js
         │   ├── LycorisStyleManager.js
