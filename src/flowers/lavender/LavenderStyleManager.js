@@ -1,11 +1,11 @@
 /*
-=== Lavender 風格管理器 (專用於 lavender.html) ===
+=== Lavender 風格管理器 (index.html?flower=lavender) ===
 
 【功能概述】
 - 繼承 BaseStyleManager，專門管理薰衣草(Lavender)的2種風格
 - 實現60秒自動輪播功能
 - 支援手動切換風格
-- 只適用於 lavender.html + lavenderScene.js
+- 只適用於 lavenderScene.js
 
 【支援風格】
 1. default - 經典

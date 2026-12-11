@@ -16,15 +16,15 @@
 
 這個專案從 `art-flowers-2024` 一系列單檔 p5.js 花朵草稿演化而來。當時每件作品都各自複製一份筆刷、粒子與 3D 函式，這裡把它們整理成共用的引擎，讓不同花種只需要寫自己的形態與配色。
 
-每一片花瓣、每一根花蕊都是一顆 3D 粒子：沿著向量生長、旋轉、縮小，每一幀用動態產生的筆刷紋理把軌跡畫進圖層。圖層以光的方式疊加，再經過模糊、混合與紙紋處理，得到接近手繪的質感。
+每一片花瓣、每一根花蕊都是一顆 3D 粒子，沿著向量生長、旋轉、縮小，每一幀用動態產生的筆刷紋理把軌跡畫進圖層。圖層以 SCREEN 混合模式疊加，所以亮度只增不減，後製再以 25% 不透明度疊上一層模糊的 SCREEN 與一層 BURN，最後以 60% 不透明度用 MULTIPLY 疊上紙紋圖。
 
 ## 安裝
 
-不需要建置，也沒有套件依賴，p5.js v1.11.1 已放在 `lib/`。
+不需要建置，也沒有相依套件，p5.js v1.11.1 已放在 `lib/`。
 
 需要：
 
-- 支援 WebGL 的現代瀏覽器（Chrome、Edge、Firefox、Safari 的近期版本）
+- 支援 WebGL 的瀏覽器，例如近期版本的 Chrome、Edge、Firefox、Safari
 - 一個本機靜態伺服器，擇一即可：
   - Python 3
   - Node.js（使用 `npx`）
@@ -36,7 +36,7 @@ cd lycoris
 
 ## 使用
 
-頁面會載入紙紋圖檔，直接雙擊開啟 HTML（`file://`）會被瀏覽器擋下，請用本機伺服器：
+頁面會載入紙紋圖檔與花種腳本，直接雙擊開啟 HTML（`file://`）時瀏覽器會擋下這些請求，所以請用本機伺服器：
 
 ```bash
 python -m http.server 8000
@@ -47,11 +47,11 @@ npx serve .
 然後開啟：
 
 - 彼岸花：<http://localhost:8000/index.html>
-- 薰衣草：<http://localhost:8000/lavender.html>
+- 薰衣草：<http://localhost:8000/index.html?flower=lavender>
 
 ### 操作
 
-用畫面底部的面板切換花種和風格。手動選了風格之後，自動輪播會停止，畫面停在那個風格；按面板上的「開始輪播」可以恢復輪播（彼岸花每 20 秒、薰衣草每 60 秒換一次）。
+用畫面底部的面板切換花種和風格。手動選了風格之後，自動輪播會停止，畫面會停在那個風格，要恢復輪播就按面板上的「開始輪播」（彼岸花每 20 秒、薰衣草每 60 秒換一次）。
 
 | 按鍵 | 作用 |
 |---|---|
@@ -95,19 +95,18 @@ const LYCORIS_STYLES = {
 | `green` | 花莖 |
 | `red`、`white`、`black` | 花瓣，三者會互相混合 |
 | `yellow` | 花蕊尖端的花粉 |
-| `stamen`（選填） | 花蕊；沒有設定時沿用花瓣筆刷 |
+| `stamen`（選填） | 花蕊，沒有設定時沿用花瓣筆刷 |
 | `dew`（選填） | 有設定時，花蕊生長途中會留下露珠 |
 
 薰衣草的花莖同樣用 `green`，花瓣用 `purple`、`white` 與 `black`（三者互相混合），細節見 `LavenderFlower.js` 的 `LavenderBrushManager`。
 
-引擎只能在暗底上疊加亮色。要做白底效果，可以設定 `invert: true`，後製最後會整張反相再疊上紙紋，水墨就是用這個方式做的；這時配色要寫成反相前的顏色。
+引擎只能在暗底上疊加亮色，要做白底效果時可以設定 `invert: true`，後製最後會整張反相再疊上紙紋，所以配色要寫成反相前的顏色，水墨就是用這個方式做的。
 
 ## 專案結構
 
 ```
 lycoris/
-├── index.html                 # 彼岸花頁
-├── lavender.html              # 薰衣草頁
+├── index.html                 # 唯一入口，用 ?flower= 選花種
 ├── assets/
 │   └── canvas-background.jpg  # 紙紋
 ├── lib/
@@ -145,13 +144,13 @@ lycoris/
             └── lavenderScene.js
 ```
 
-腳本以 `<script>` 依序載入、透過全域變數互相呼叫，所以 HTML 裡的載入順序不能任意調換。
+腳本以 `<script>` 依序載入、透過全域變數互相呼叫，所以 HTML 裡的載入順序不能任意調換。共用腳本直接寫在 `index.html`，各花種的三個檔案則由 `index.html` 依網址參數 `?flower=` 動態載入，沒帶參數或參數不認得時載入彼岸花。
 
 ### 命名規範
 
-- **大駝峰（PascalCase）**：檔案主體是一個 class，檔名與那個 class 同名，例如 `SceneManager.js`、`Particle.js`、`LycorisStyleManager.js`。
-- **小駝峰（camelCase）**：入口腳本、函式或常數集合、多個 class 的工具集合，例如 `main.js`、`easing.js`、`dock.js`、`vector3d.js`、`lycorisScene.js`。
-- 每種花一個資料夾，放該花的 class、風格設定與場景腳本。新增花種時照這個結構建立。
+檔案主體是一個 class 時用大駝峰（PascalCase），檔名與那個 class 同名，例如 `SceneManager.js`、`Particle.js`、`LycorisStyleManager.js`。入口腳本、函式或常數集合，以及包含多個 class 的工具集合用小駝峰（camelCase），例如 `main.js`、`easing.js`、`dock.js`、`vector3d.js`、`lycorisScene.js`。
+
+每種花一個資料夾，放該花的 class、風格設定與場景腳本。新增花種時，在 `src/flowers/<花名>/` 下建立 `<花名>StyleManager.js`、`<花名>Flower.js` 與 `<花名>Scene.js`，類別檔用大駝峰、場景檔用小駝峰，再把花名加進 `index.html` 的 `FLOWERS` 與 `src/controls/dock.js` 的 `DOCK_FLOWERS`。
 
 ## 貢獻
 

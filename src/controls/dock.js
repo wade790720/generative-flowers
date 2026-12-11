@@ -1,7 +1,7 @@
 // 底部面板：切換花種（換頁）與風格，一次只顯示一種
 const DOCK_FLOWERS = [
   { type: 'Lycoris', label: '彼岸花', href: 'index.html' },
-  { type: 'Lavender', label: '薰衣草', href: 'lavender.html' }
+  { type: 'Lavender', label: '薰衣草', href: 'index.html?flower=lavender' }
 ];
 
 function renderDock() {

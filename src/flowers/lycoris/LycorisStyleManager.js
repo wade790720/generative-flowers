@@ -1,11 +1,11 @@
 /*
-=== Lycoris 風格管理器 (專用於 index.html) ===
+=== Lycoris 風格管理器 (index.html，預設花種) ===
 
 【功能概述】
 - 繼承 BaseStyleManager，專門管理彼岸花(Lycoris)的3種風格
 - 實現20秒自動輪播功能
 - 支援手動切換風格
-- 只適用於 index.html + lycorisScene.js
+- 只適用於 lycorisScene.js
 
 【支援風格】
 1. default - 經典

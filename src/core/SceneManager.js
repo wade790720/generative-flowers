@@ -144,7 +144,7 @@ class SceneManager {
     drawingContext.filter = "";
     drawingContext.globalAlpha = 0.6;
     blendMode(MULTIPLY);
-    image(overAllTexture, 0, 0, height / 1080 * 1920, height);
+    image(overAllTexture, 0, 0, width, height);  // 紋理已裁成正方形
   }
 
   addParticle(particle) {
