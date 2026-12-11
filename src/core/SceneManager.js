@@ -97,7 +97,7 @@ class SceneManager {
     // 第一階段：基本渲染和層級系統
     push();
     drawingContext.globalAlpha = 1;
-    background(0);
+    background(window.styleManager?.currentStyle?.background ?? 0);  // 風格可指定背景色
     mainGraphics.clear();
     mainGraphics.blendMode(BLEND);
     layerSystem.update();

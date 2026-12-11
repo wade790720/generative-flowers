@@ -9,7 +9,7 @@
 
 【支援風格】
 1. default - 🌺 經典彼岸花
-2. gothic - 🖤 哥德暗黑 
+2. crystal - 透白彼岸花
 3. ink - 🖋️ 中國水墨
 */
 
@@ -83,66 +83,91 @@ const LYCORIS_STYLES = {
     }
   },
   
-  // 哥德暗黑風格
-  gothic: {
-    name: '🖤 哥德暗黑',
+  // 透白彼岸花：冷調銀白花瓣、細香檳金花蕊、沿花蕊掛滿露珠、深藍夜色
+  crystal: {
+    name: '透白彼岸花',
+    background: '#070b16',
     config: {
-      green: {
-        count: 3,  // 動態池限制
+      green: {  // 花莖：冷灰藍
+        count: 3,
         settings: {
-          brushColor: () => color(random(280, 300), random(60, 80), random(25, 45)),
-          brushAlpha: 1,
+          brushColor: () => color(random(200, 215), random(10, 20), random(45, 62)),
+          brushAlpha: 0.6,
           brushNoiseScale: () => random(10, 300),
-          brushColorVariant: 0.6,
+          brushColorVariant: 0.2,
           brushCanvasSize: 200,
-          aspectRatio: 0.2
+          aspectRatio: 0.1
         }
       },
-      white: {
-        count: 2,  // 動態池限制
+      red: {  // 花瓣主體：帶藍調的銀白，半透明
+        count: 3,
         settings: {
-          brushColor: () => color(random(40, 50), random(70, 85), random(40, 60)),
-          brushAlpha: 0.8,
-          brushNoiseScale: () => random(10, 500),
-          brushColorVariant: 0.5,
-          aspectRatio: 0.3,
-          brushCanvasSize: 200,
-          brushTimeFactor: 0.1
-        }
-      },
-      black: {
-        count: 2,  // 動態池限制
-        settings: {
-          brushColor: () => color(random(350, 10), random(80, 95), random(10, 25)),
-          brushAlpha: 0.9,
-          brushNoiseScale: () => random(10, 500),
-          brushColorVariant: 0.8,
-          aspectRatio: 0.2,
-          brushCanvasSize: 200,
-          brushTimeFactor: 0.1
-        }
-      },
-      red: {
-        count: 2,  // 動態池限制
-        settings: {
-          brushColor: () => color(random(350, 10), random(80, 95), random(15, 35)),
-          brushAlpha: 0.9,
+          brushColor: () => color(random(200, 225), random(4, 14), random(85, 98)),
+          brushAlpha: 0.55,
           brushNoiseScale: () => random(10, 50),
-          brushColorVariant: 0.8,
+          brushColorVariant: 0.2,
           aspectRatio: 0.25,
           brushCanvasSize: 300,
           brushTimeFactor: 0.1
         }
       },
-      yellow: {
-        count: 2,  // 動態池限制
+      white: {  // 高光
+        count: 2,
         settings: {
-          brushColor: () => color(random(20, 35), random(85, 95), random(50, 70)),
-          brushAlpha: 1,
-          brushNoiseScale: 20,
-          brushColorVariant: 0.4,
+          brushColor: () => color(random(190, 210), random(0, 5), 100),
+          brushAlpha: 0.55,
+          brushNoiseScale: () => random(10, 500),
+          brushColorVariant: 0.15,
+          aspectRatio: 0.3,
+          brushCanvasSize: 200,
+          brushTimeFactor: 0.1
+        }
+      },
+      black: {  // 藍灰陰影，做出玻璃邊緣的層次
+        count: 2,
+        settings: {
+          brushColor: () => color(random(215, 230), random(18, 30), random(40, 60)),
+          brushAlpha: 0.3,
+          brushNoiseScale: () => random(10, 500),
+          brushColorVariant: 0.3,
           aspectRatio: 0.2,
-          brushCanvasSize: 300,
+          brushCanvasSize: 200,
+          brushTimeFactor: 0.1
+        }
+      },
+      stamen: {  // 花蕊：偏銀的淡金細線
+        count: 2,
+        settings: {
+          brushColor: () => color(random(40, 48), random(10, 20), random(80, 92)),
+          brushAlpha: 0.6,
+          brushNoiseScale: () => random(10, 50),
+          brushColorVariant: 0.15,
+          aspectRatio: 0.06,
+          brushCanvasSize: 200,
+          brushTimeFactor: 0.1
+        }
+      },
+      dew: {  // 沿花蕊的細小露珠
+        count: 2,
+        settings: {
+          brushColor: () => color(random(195, 215), random(0, 10), 100),
+          brushAlpha: 0.95,
+          brushNoiseScale: 20,
+          brushColorVariant: 0.1,
+          aspectRatio: 0.9,
+          brushCanvasSize: 100,
+          brushTimeFactor: 0.1
+        }
+      },
+      yellow: {  // 花蕊尖端的露珠
+        count: 2,
+        settings: {
+          brushColor: () => color(random(195, 215), random(0, 8), 100),
+          brushAlpha: 0.9,
+          brushNoiseScale: 20,
+          brushColorVariant: 0.1,
+          aspectRatio: 0.9,
+          brushCanvasSize: 200,
           brushTimeFactor: 0.1
         }
       }
@@ -222,11 +247,11 @@ class LycorisStyleManager extends BaseStyleManager {
     const config = {
       flowerType: 'Lycoris',
       styles: LYCORIS_STYLES,
-      styleNames: ['default', 'gothic', 'ink'],
+      styleNames: ['default', 'crystal', 'ink'],
       defaultStyle: 'default',
       rotationInterval: 20000, // 20秒
       numberKeyMap: {
-        1: 'gothic',   // 6 → 🖤 哥德暗黑
+        1: 'crystal',  // 透白彼岸花
         2: 'ink',      // 7 → 🖋️ 中國水墨
         8: 'default'  // 8 → 🌺 經典彼岸花
       }
@@ -285,12 +310,12 @@ class LycorisStyleManager extends BaseStyleManager {
     // 調用對應的 lycoris 生成函數
     let functionCalled = false;
     switch (this.currentStyleName) {
-      case 'gothic':
-        if (typeof generateGothicLycoris !== 'undefined') {
-          generateGothicLycoris(options);
+      case 'crystal':
+        if (typeof generateCrystalLycoris !== 'undefined') {
+          generateCrystalLycoris(options);
           functionCalled = true;
         } else {
-          console.error('[ERROR] generateGothicLycoris function not found');
+          console.error('[ERROR] generateCrystalLycoris function not found');
         }
         break;
       case 'ink':

@@ -158,20 +158,18 @@ class FlowerStemGenerator {
       // 花莖生長完畢時生成花穗
       endCallback: (_this) => {
         const spikeCount = int(random(8, 15));
-        const totalStemLength = _this.originalLive;
+        // 花穗沿著莖實際走過的路徑排在上段 40%，由下往上開，不會浮在莖外面
+        const path = _this.history;
+        const last = path.length - 1;
 
         for (let i = 0; i < spikeCount; i++) {
           const progressRatio = i / Math.max(spikeCount - 1, 1);
           const stemProgress = 0.6 + progressRatio * 0.4;
-          const heightOffset = totalStemLength * (1 - stemProgress);
-          const randomOffset = random(-0.02, 0.02) * totalStemLength;
-
-          const stemDirection = _this.vector.copy().normalize();
-          const offsetPosition = stemDirection.copy().mult(heightOffset + randomOffset);
+          const pathPoint = path[Math.round(stemProgress * last)] || _this.p;
 
           const offsetParticle = {
             ..._this,
-            p: _this.p.copy().add(offsetPosition)
+            p: pathPoint.copy()
           };
 
           setTimeout(() => {

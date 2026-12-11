@@ -251,6 +251,11 @@ class LycorisBrushManager extends FlowerBrushManager {
     
     return random(availableOptions);
   }
+
+  // 花蕊畫刷：風格有 stamen 色槽就用它，否則沿用花瓣畫刷
+  getStamenBrushes() {
+    return this.brushes.stamen?.length ? this.brushes.stamen : this.getRandomPetalBrushes();
+  }
 }
 
 // 彼岸花專用花朵生成器
@@ -349,7 +354,8 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
   // 創建花蕊粒子配置
   _createStamenParticleConfig(stemParticle, flowerParams, vc_final, stamenRadius) {
     const _r = stamenRadius * flowerParams.flowerScale;
-    const brushes = this.brushManager.getRandomPetalBrushes();
+    const brushes = this.brushManager.getStamenBrushes();
+    const dewBrushes = this.brushManager.getBrush('dew');
 
     return {
       p: stemParticle.p.copy(),
@@ -369,10 +375,34 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
       tick: (_this) => {
         let amp = 1 / pow(map(_this.lifespan / _this.originalLive, 1, 0, 3, 0.3), 2) / 5 * flowerParams.rotateFactor / 5;
         _this.vector = this.rotateVectorInPlane(flowerParams.flowerCenterV, vc_final, _this.vector, amp);
+        // 有 dew 色槽的風格：花蕊沿途掛上細小露珠
+        if (dewBrushes.length && random() < 0.06) {
+          sceneManager.addParticle(new Particle(this._createDewConfig(_this, random(dewBrushes))));
+        }
       },
       endCallback: (_this) => {
         flowerEndGenerator.generateFlowerEnd(_this);
       }
+    };
+  }
+
+  // 露珠：停在花蕊當下位置的小圓點
+  _createDewConfig(stamen, brush) {
+    const r = random(3, 6);
+    return {
+      p: stamen.p.copy(),
+      radius: r,
+      vector: createVector(0, 0.01, 0),
+      radiusShrinkFactor: 0.99,
+      lifespan: r * 2.5,
+      velocityShrinkFactor: 0.9,
+      mainGraphics: stamen.mainGraphics,
+      color: color(0, 0, 100),
+      brush,
+      brush2: brush,
+      maxSegments: 1,
+      renderType: "brushImageLerp",
+      radiusMappingFunc: (p) => sqrt(1 - pow(map(p, 0, 1, -1, 1), 2))
     };
   }
 
@@ -398,12 +428,12 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
 }
 
 // 便利函數
-const generateGothicLycoris = (options = {}) => {
+const generateCrystalLycoris = (options = {}) => {
   const lycoris = new LycorisFlower();
   const defaultOptions = {
     flowerCount: 25,
-    scatterMode: false,
-    style: 'gothic',
+    scatterMode: true,
+    style: 'crystal',
     position: { x: [-180, 180], y: [-25, 35], z: [-180, 180] }
   };
   lycoris.generateFlowers({ ...defaultOptions, ...options });
@@ -437,7 +467,7 @@ if (typeof module !== 'undefined' && module.exports) {
     LycorisFlower,
     LycorisBrushManager,
     LycorisFlowerGenerator,
-    generateGothicLycoris,
+    generateCrystalLycoris,
     generateInkLycoris,
     generateElegantLycoris
   };
@@ -447,7 +477,7 @@ if (typeof window !== 'undefined') {
   window.LycorisFlower = LycorisFlower;
   window.LycorisBrushManager = LycorisBrushManager;
   window.LycorisFlowerGenerator = LycorisFlowerGenerator;
-  window.generateGothicLycoris = generateGothicLycoris;
+  window.generateCrystalLycoris = generateCrystalLycoris;
   window.generateInkLycoris = generateInkLycoris;
   window.generateElegantLycoris = generateElegantLycoris;
 }

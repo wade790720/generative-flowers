@@ -7,7 +7,7 @@ Lycoris 是一個基於 p5.js 的創新 3D 視覺藝術專案，以石蒜花（�
 
 ### 🎨 多元風格系統
 - **原始風格（Default）**：自然色彩的花朵，具有真實的花卉顏色變化
-- **哥特風格（Gothic）**：深沉神秘的色調，營造哥特式美學氛圍
+- **透白彼岸花（Crystal）**：半透明象牙花瓣、金色細花蕊與露珠，像玻璃般的透白質感
 - **水墨風格（Ink）**：具有東方水墨畫韻味的黑白渲染效果
 
 ### 🌐 完整 3D 渲染系統
@@ -46,8 +46,7 @@ lycoris/
 │   │   ├── AppConfig.js   # 配置管理器
 │   │   └── SceneManager.js # 場景管理器
 │   ├── flowers/           # 花朵生成系統
-│   │   ├── lycoris.js     # 主要花朵生成邏輯
-│   │   └── gothic.js      # 哥特風格實現
+│   │   └── lycoris.js     # 主要花朵生成邏輯
 │   ├── systems/           # 核心系統
 │   │   ├── ParticleSystem.js # 粒子系統
 │   │   ├── BrushSystem.js    # 筆刷系統
@@ -71,7 +70,6 @@ lycoris/
 
 #### 🌸 Flowers 花朵系統
 - **lycoris.js**：主要花朵生成邏輯，包含花瓣、花蕊、花莖的物理特性和視覺效果
-- **gothic.js**：專門針對哥特風格的特殊渲染實現
 
 #### ⚙️ Systems 系統模組
 - **ParticleSystem.js**：粒子類別定義，包含物理運動、渲染、生命週期管理
