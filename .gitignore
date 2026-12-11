@@ -10,6 +10,6 @@ desktop.ini
 *.swp
 *~
 
-# 依賴與建置產物（之後加工具鏈時用）
+# 依賴與建置產物
 node_modules/
 dist/
