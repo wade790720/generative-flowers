@@ -424,49 +424,13 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
   }
 }
 
-// 便利函數
-const generateCrystalLycoris = (options = {}) => {
-  const lycoris = new LycorisFlower();
-  const defaultOptions = {
-    flowerCount: 25,
-    scatterMode: true,
-    style: 'crystal',
-    position: { x: [-180, 180], y: [-25, 35], z: [-180, 180] }
-  };
-  lycoris.generateFlowers({ ...defaultOptions, ...options });
-};
-
-const generateInkLycoris = (options = {}) => {
-  const lycoris = new LycorisFlower();
-  const defaultOptions = {
-    flowerCount: 20,
-    scatterMode: true,
-    style: 'ink',
-    position: { x: [-150, 150], y: [-20, 30], z: [-150, 150] }
-  };
-  lycoris.generateFlowers({ ...defaultOptions, ...options });
-};
-
-const generateElegantLycoris = (options = {}) => {
-  const lycoris = new LycorisFlower();
-  const defaultOptions = {
-    flowerCount: 35,
-    scatterMode: true,
-    style: 'elegant',
-    position: { x: [-220, 220], y: [-35, 25], z: [-220, 220] }
-  };
-  lycoris.generateFlowers({ ...defaultOptions, ...options });
-};
 
 // 匯出類別
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     LycorisFlower,
     LycorisBrushManager,
-    LycorisFlowerGenerator,
-    generateCrystalLycoris,
-    generateInkLycoris,
-    generateElegantLycoris
+    LycorisFlowerGenerator
   };
 }
 
@@ -474,7 +438,4 @@ if (typeof window !== 'undefined') {
   window.LycorisFlower = LycorisFlower;
   window.LycorisBrushManager = LycorisBrushManager;
   window.LycorisFlowerGenerator = LycorisFlowerGenerator;
-  window.generateCrystalLycoris = generateCrystalLycoris;
-  window.generateInkLycoris = generateInkLycoris;
-  window.generateElegantLycoris = generateElegantLycoris;
 }

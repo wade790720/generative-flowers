@@ -147,7 +147,9 @@ class FlowerStemGenerator {
             p: pathPoint.copy()
           };
 
+          const generation = sceneManager.generation;
           setTimeout(() => {
+            if (sceneManager.generation !== generation) return;
             flowerGenerator.generateFlower(offsetParticle);
           }, i * 60 + random(-15, 15));
         }

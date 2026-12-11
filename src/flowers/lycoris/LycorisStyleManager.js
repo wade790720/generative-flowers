@@ -289,59 +289,8 @@ class LycorisStyleManager extends BaseStyleManager {
   
   // 實現基類的抽象方法：生成當前風格的花朵
   generateCurrentStyleFlowers() {
-    
-    // 檢查畫刷管理器狀態
-    if (!this.brushManager) {
-      console.error('[ERROR] BrushManager not initialized, attempting to initialize...');
-      if (!this.initializeBrushManager()) {
-        console.error('[ERROR] Failed to initialize BrushManager, aborting flower generation');
-        return;
-      }
-    }
-    
-    const options = {
-      style: this.currentStyleName,
-      flowerCount: 10,
-      position: { x: [-100, 100], y: [-20, 20], z: [-100, 100] }
-    };
-
-    
-    // 調用對應的 lycoris 生成函數
-    let functionCalled = false;
-    switch (this.currentStyleName) {
-      case 'crystal':
-        if (typeof generateCrystalLycoris !== 'undefined') {
-          generateCrystalLycoris(options);
-          functionCalled = true;
-        } else {
-          console.error('[ERROR] generateCrystalLycoris function not found');
-        }
-        break;
-      case 'ink':
-        if (typeof generateInkLycoris !== 'undefined') {
-          generateInkLycoris(options);
-          functionCalled = true;
-        } else {
-          console.error('[ERROR] generateInkLycoris function not found');
-        }
-        break;
-      case 'default':
-      default:
-        if (typeof generateFlowers !== 'undefined') {
-          generateFlowers({ ...options, style: this.currentStyleName });
-          functionCalled = true;
-        } else {
-          console.error('[ERROR] generateFlowers function not found');
-        }
-        break;
-    }
-    
-    if (functionCalled) {
-    } else {
-      console.error('[ERROR] No flower generation function was called');
-    }
+    generateFlowers({ flowerCount: 10, position: { x: [-100, 100], y: [-20, 20], z: [-100, 100] } });
   }
-  
 }
 
 // 使用通用模組匯出

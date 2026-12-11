@@ -5,7 +5,7 @@ class Layer {
     const resourceManager = getResourceManager();
     
     let def = {
-      graphics: resourceManager.acquireGraphics(windowWidth, windowHeight),
+      graphics: resourceManager.acquireGraphics(width, height),
       name: "Unnamed Layer",
       zIndex: 0,
       position: createVector(0, 0),

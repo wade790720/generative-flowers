@@ -12,6 +12,8 @@ class SceneManager {
     this.angleZ = 0;
     // 相機位置
     this.cameraPosition = null;
+    // 每次清場加一，延遲排定的生成可以用它判斷場景是否已經換過
+    this.generation = 0;
   }
 
   /**
@@ -150,6 +152,7 @@ class SceneManager {
 
   clearScene() {
     this.particles = [];
+    this.generation++;
   }
 
   getParticleCount() {
