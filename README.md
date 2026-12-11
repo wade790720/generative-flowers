@@ -113,25 +113,26 @@ lycoris/
 │   └── canvas-background.jpg  # 紙紋
 ├── lib/
 │   └── p5.min.js              # p5.js v1.11.1
+├── tools/                     # 在瀏覽器主控台執行的檢查
+│   ├── selftest.js            # 換風格、改視窗、除錯模式會不會出錯
+│   └── snapshot.js            # 固定亂數畫出一個風格，回傳畫面雜湊
 └── src/
     ├── core/                  # 生命週期、場景、風格管理
     │   ├── main.js
     │   ├── AppConfig.js
     │   ├── SceneManager.js
     │   ├── BaseStyleManager.js
-    │   └── ResourceManager.js
+    │   └── ResourceManager.js # 重複使用畫布的資源池
     ├── systems/               # 共用渲染系統
     │   ├── Particle.js
     │   ├── BrushSystem.js
-    │   ├── LayerSystem.js
-    │   └── SharedShaderPool.js
+    │   └── LayerSystem.js
     ├── controls/              # 輸入與介面
     │   ├── Controls.js
     │   ├── DebugManager.js
     │   └── dock.js            # 底部花種、風格面板
     ├── utils/
     │   ├── vector3d.js
-    │   ├── ModuleExports.js
     │   ├── easing.js
     │   └── shader.js
     └── flowers/
@@ -147,6 +148,12 @@ lycoris/
 ```
 
 腳本以 `<script>` 依序載入、透過全域變數互相呼叫，所以 HTML 裡的載入順序不能任意調換。共用腳本直接寫在 `index.html`，各花種的三個檔案則由 `index.html` 依網址參數 `?flower=` 動態載入，沒帶參數或參數不認得時載入彼岸花。
+
+### 檢查
+
+改完程式後，用本機伺服器開啟頁面，在主控台執行 `await import('./tools/selftest.js')`，它會連續換風格、觸發視窗縮放、開關除錯模式，確認畫布沒有越用越多、動畫沒有停住、過程中沒有錯誤。
+
+只整理程式、不打算改變畫面時，可以用 `snapshot.js` 對照修改前後的畫面。它固定亂數種子、`frameCount`、圖層漂移與滑鼠位置，畫完 600 格後回傳畫面的雜湊值，在修改前後的版本各執行一次 `(await import('./tools/snapshot.js')).default('crystal')`，雜湊相同就代表每個像素都一樣。
 
 ### 命名規範
 
