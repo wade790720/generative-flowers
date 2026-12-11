@@ -55,12 +55,10 @@ class LayerSystem {
     for (let i = 0; i < this.layers.length; i++) {
       const layer = this.layers[i];
         mainGraphics.push();
-        let behindVal = map(i, 3, 0, 1, 0, true);
+        const { blur, alpha } = this.focusAt(i);
+        mainGraphics.drawingContext.filter = `blur(${blur}px)`;
+        mainGraphics.drawingContext.globalAlpha = alpha;
 
-        if (i < 5) {
-          mainGraphics.drawingContext.filter = `blur(${int(behindVal * 10)}px) `;
-        }
-        
         mainGraphics.blendMode(SCREEN);
         mainGraphics.translate(layer.position.x, layer.position.y);
         mainGraphics.rotate(layer.rotation);
@@ -72,8 +70,18 @@ class LayerSystem {
 
   
 
-  getRandomLayer() {
-    return random(this.layers);
+  // 圖層 0 最遠、最後一層最近，焦平面在中段偏前；遠景又糊又暗，近景只糊不暗
+  focusAt(i) {
+    const t = i / (this.layers.length - 1);
+    const focus = 0.6;
+    const d = t < focus ? (focus - t) / focus : (t - focus) / (1 - focus) * 0.5;
+    return { blur: int(12 * pow(d, 1.5)), alpha: t < focus ? 1 - 0.45 * d : 1 };
+  }
+
+  // depth：0 最遠、1 最近
+  getLayerForDepth(depth) {
+    const n = this.layers.length;
+    return this.layers[constrain(floor(depth * n), 0, n - 1)];
   }
   
 }

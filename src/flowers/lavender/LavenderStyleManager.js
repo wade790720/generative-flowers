@@ -1,12 +1,14 @@
 const LAVENDER_STYLES = {
   default: {
     name: '經典',
+    background: '#08060d',
+    glow: '#1d1430',
     config: {
       green: {
         count: 3,
         settings: {
           brushColor: () => color(random(140, 160), random(35, 55), random(20, 35)),
-          brushAlpha: 1,
+          brushAlpha: 0.55,
           brushNoiseScale: () => random(30, 150),
           brushColorVariant: 0.4,
           brushCanvasSize: 160,
@@ -55,12 +57,13 @@ const LAVENDER_STYLES = {
   twilight: {
     name: '藍紫',
     background: '#0a0b1f',
+    glow: '#1a2046',
     config: {
       green: {
         count: 3,
         settings: {
           brushColor: () => color(random(185, 200), random(15, 25), random(28, 42)),
-          brushAlpha: 0.85,
+          brushAlpha: 0.5,
           brushNoiseScale: () => random(30, 150),
           brushColorVariant: 0.4,
           brushCanvasSize: 160,

@@ -11,26 +11,27 @@ class LycorisFlower {
 
     colorMode(HSB);
 
-    const centerX = (position.x[0] + position.x[1]) * 0.618;
-    const centerZ = (position.z[0] + position.z[1]) * 0.382;
-
-    this._generateScatteredMode(flowerCount, position, centerX, centerZ);
+    // 花叢偏左，右側留白
+    this._generateScatteredMode(flowerCount, position, -45, 0);
   }
 
   _generateScatteredMode(flowerCount, position, centerX, centerZ) {
+    const maxRadius = sqrt(flowerCount) * 25;
+
     Array.from({ length: flowerCount }).forEach((_, i) => {
       const angle = i * GOLDEN_ANGLE;
       const radius = sqrt(i) * 25;
-      
+
       const layerDepth = (sin(angle * 0.5) + 1) * 0.5;
-      
+      const z = sin(angle) * radius;
+
       const plantPos = createVector(
         centerX + cos(angle) * radius,
         random(position.y[0], position.y[1]) + 300 - layerDepth * 60,
-        centerZ + sin(angle) * radius
+        centerZ + z
       );
-      
-      FlowerStemGenerator.generateStem(plantPos);
+
+      FlowerStemGenerator.generateStem(plantPos, map(z, maxRadius, -maxRadius, 0, 1));
     });
   }
 

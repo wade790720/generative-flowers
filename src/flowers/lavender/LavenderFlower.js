@@ -11,37 +11,30 @@ class LavenderFlower {
 
     colorMode(HSB);
 
-    const centerX = (position.x[0] + position.x[1]) * 0.618;
-    const centerZ = (position.z[0] + position.z[1]) * 0.382;
-    
-    this._generateScatteredMode(flowerCount, position, centerX, centerZ);
+    this._generateScatteredMode(flowerCount, position, 0, 0);
   }
 
   _generateScatteredMode(flowerCount, position, centerX, centerZ) {
+    const maxRadius = sqrt(flowerCount) * 25;
+
     Array.from({ length: flowerCount }).forEach((_, i) => {
       const angle = i * GOLDEN_ANGLE;
       const radius = sqrt(i) * 25;
-      
+
       const layerDepth = (sin(angle * 0.5) + 1) * 0.5;
-      const scale = map(layerDepth, 0, 1, 0.6, 1.2);
-      
+      const z = sin(angle) * radius;
+
       const plantPos = createVector(
         centerX + cos(angle) * radius,
         random(position.y[0], position.y[1]) + 300 - layerDepth * 60,
-        centerZ + sin(angle) * radius
+        centerZ + z
       );
-      
-      this.generateSinglePlant(plantPos, { depth: layerDepth, scale });
-    });
-  }
 
-  generateSinglePlant(pos, layerInfo) {
-    const plantConfig = {
-      scale: layerInfo.scale,
-      curveIntensity: map(layerInfo.depth, 0, 1, 1.5, 0.8)
-    };
-    
-    FlowerStemGenerator.generateStem(pos, plantConfig);
+      FlowerStemGenerator.generateStem(plantPos, map(z, maxRadius, -maxRadius, 0, 1), {
+        scale: map(layerDepth, 0, 1, 0.6, 1.2),
+        curveIntensity: map(layerDepth, 0, 1, 1.5, 0.8)
+      });
+    });
   }
 
 }

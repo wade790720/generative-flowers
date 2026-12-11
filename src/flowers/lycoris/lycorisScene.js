@@ -24,7 +24,7 @@ class FlowerStemGenerator {
       color: color(100, 100, 100),
       preDelay: 0,
       renderJitter: 5,
-      lifespan: random(40, 250),
+      lifespan: random(80, 200),
       mainGraphics: plantDrawingLayer.graphics,
       maxSegments: 10,
       brush: random(brushManager.getMixedBrush('plant')),
@@ -45,15 +45,16 @@ class FlowerStemGenerator {
     };
   }
 
-  static generateStem(pos) {
+  static generateStem(pos, depth) {
     colorMode(HSB);
 
+    // 整叢略往右傾，朝畫面留白的那一側
     let plantGrowthDirection = Rotation3D.rotateRandom(
-      createVector(0, -random(0.9, 1) - 1, 0),
-      random(PI / 2)
+      createVector(0.25, -random(0.9, 1) - 1, 0),
+      random(PI / 8)
     );
 
-    let plantDrawingLayer = layerSystem.getRandomLayer();
+    let plantDrawingLayer = layerSystem.getLayerForDepth(depth);
 
     const particleConfig = this.createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer);
     sceneManager.addParticle(new Particle(particleConfig));
