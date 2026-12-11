@@ -261,12 +261,6 @@ class LycorisStyleManager extends BaseStyleManager {
   
   // 實現基類的抽象方法：初始化 Lycoris 畫刷管理器
   initializeBrushManager() {
-    // 檢查所有必要的依賴
-    if (typeof window.FlowerBrushManager === 'undefined') {
-      console.error('[ERROR] FlowerBrushManager 未找到，請確保 FlowerBase.js 已載入');
-      return false;
-    }
-    
     if (typeof brushManager !== 'undefined' && brushManager) {
       // 重用現有的 brushManager
       this.brushManager = brushManager;
@@ -276,7 +270,7 @@ class LycorisStyleManager extends BaseStyleManager {
     } else {
       // 創建新的畫刷管理器
       try {
-        this.brushManager = new window.FlowerBrushManager(this.currentStyle.config);
+        this.brushManager = new FlowerBrushManager(this.currentStyle.config);
         this.brushManager.initializeAllBrushes();
         return true;
       } catch (error) {
@@ -292,6 +286,3 @@ class LycorisStyleManager extends BaseStyleManager {
     generateFlowers({ flowerCount: 10, position: { x: [-100, 100], y: [-20, 20], z: [-100, 100] } });
   }
 }
-
-// 使用通用模組匯出
-createModuleExports(LycorisStyleManager, LYCORIS_STYLES, 'LycorisStyleManager');

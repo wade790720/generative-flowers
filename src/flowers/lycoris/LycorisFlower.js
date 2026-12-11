@@ -2,144 +2,16 @@
 // 繼承 FlowerBase，實現彼岸花特有的邏輯
 
 class LycorisFlower extends FlowerBase {
-  constructor(styleConfig) {
-    // 如果沒有提供配置，使用預設配置
-    if (!styleConfig) {
-      styleConfig = LycorisFlower._getDefaultConfig();
-    }
-    super('lycoris', styleConfig);
-    // 使用彼岸花專用的畫刷管理器
-    this.brushManager = new LycorisBrushManager(this.brushManager.brushConfigs);
-  }
-
-  // 靜態方法獲取預設配置
-  static _getDefaultConfig() {
-    return {
-      green: {
-        count: 10,
-        settings: {
-          brushColor: () => color(random(60, 115) + random() * random() * 10,
-            random(80, 85) + random() * random() * 10,
-            random(10, 60) + random() * random() * 20),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(10, 300),
-          brushColorVariant: 0.6,
-          brushCanvasSize: 200,
-          aspectRatio: 0.2
-        }
-      },
-      white: {
-        count: 5,
-        settings: {
-          brushColor: () => color(random(0, 10), random(0, 20), random(90, 100)),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(10, 500),
-          brushColorVariant: 0.5,
-          aspectRatio: 0.3,
-          brushCanvasSize: 200,
-          brushTimeFactor: 0.1
-        }
-      },
-      black: {
-        count: 5,
-        settings: {
-          brushColor: () => color(random(350, 10), random(80, 95), random(10, 25)),
-          brushAlpha: 0.9,
-          brushNoiseScale: () => random(10, 500),
-          brushColorVariant: 0.8,
-          aspectRatio: 0.2,
-          brushCanvasSize: 200,
-          brushTimeFactor: 0.1
-        }
-      },
-      red: {
-        count: 15,
-        settings: {
-          brushColor: () => color(random(350, 10), random(80, 95), random(35, 75)),
-          brushAlpha: 0.85,
-          brushNoiseScale: () => random(10, 300),
-          brushColorVariant: 0.7,
-          aspectRatio: 0.4,
-          brushCanvasSize: 180,
-          brushTimeFactor: 0.08
-        }
-      }
-    };
-  }
-
-  // 獲取彼岸花風格配置
-  getStyleConfig(styleName = 'default') {
-    if (typeof window !== 'undefined' && window.LycorisStyleManager) {
-      const styleManager = new window.LycorisStyleManager();
-      const styles = styleManager.styles;
-      return styles[styleName]?.config || styles.default?.config;
-    }
-    
-    return this.getDefaultConfig();
-  }
-
-  // 彼岸花預設配置
-  getDefaultConfig() {
-    return {
-      green: {
-        count: 10,
-        settings: {
-          brushColor: () => color(random(60, 115) + random() * random() * 10,
-            random(80, 85) + random() * random() * 10,
-            random(10, 60) + random() * random() * 20),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(10, 300),
-          brushColorVariant: 0.6,
-          brushCanvasSize: 200,
-          aspectRatio: 0.2
-        }
-      },
-      white: {
-        count: 5,
-        settings: {
-          brushColor: () => color(random(0, 10), random(0, 20), random(90, 100)),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(10, 500),
-          brushColorVariant: 0.5,
-          aspectRatio: 0.3,
-          brushCanvasSize: 200,
-          brushTimeFactor: 0.1
-        }
-      },
-      black: {
-        count: 5,
-        settings: {
-          brushColor: () => color(random(350, 10), random(80, 95), random(10, 25)),
-          brushAlpha: 0.9,
-          brushNoiseScale: () => random(10, 500),
-          brushColorVariant: 0.8,
-          aspectRatio: 0.2,
-          brushCanvasSize: 200,
-          brushTimeFactor: 0.1
-        }
-      },
-      red: {
-        count: 15,
-        settings: {
-          brushColor: () => color(random(350, 10), random(80, 95), random(35, 75)),
-          brushAlpha: 0.85,
-          brushNoiseScale: () => random(10, 300),
-          brushColorVariant: 0.7,
-          aspectRatio: 0.4,
-          brushCanvasSize: 180,
-          brushTimeFactor: 0.08
-        }
-      }
-    };
+  constructor() {
+    super('lycoris');
+    this.brushManager = new LycorisBrushManager();
   }
 
   // 彼岸花專用花朵生成
   generateFlowers(options = {}) {
     const {
-      style = 'default',
       flowerCount = 30,
       position = { x: [-100, 100], y: [-20, 20], z: [-100, 100] },
-      customStyle = null,
       scatterMode = true
     } = options;
 
@@ -204,16 +76,6 @@ class LycorisFlower extends FlowerBase {
     FlowerStemGenerator.generateStem(pos);
   }
 
-  // 實現彼岸花特有的花瓣邏輯
-  createSpecificPetals() {
-    // 彼岸花特色：細長向外彎曲的花瓣
-    return {
-      petalCount: int(random(20, 40)),  // 彼岸花特色：20-40片細長花瓣
-      vectorMultiplier: 1.2,            // 向外彎曲
-      shrinkFactor: 0.995,
-      petalShape: 'curved'              // 彎曲形狀
-    };
-  }
 }
 
 // 彼岸花專用畫刷管理器
@@ -371,7 +233,7 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
       renderType: "brushImageLerp",
       tick: (_this) => {
         let amp = 1 / pow(map(_this.lifespan / _this.originalLive, 1, 0, 3, 0.3), 2) / 5 * flowerParams.rotateFactor / 5;
-        _this.vector = this.rotateVectorInPlane(flowerParams.flowerCenterV, vc_final, _this.vector, amp);
+        _this.vector = Rotation3D.rotateInPlane(flowerParams.flowerCenterV, vc_final, _this.vector, amp);
         // 有 dew 色槽的風格：花蕊沿途掛上細小露珠
         if (dewBrushes.length && random() < 0.06) {
           sceneManager.addParticle(new Particle(this._createDewConfig(_this, random(dewBrushes))));
@@ -406,36 +268,11 @@ class LycorisFlowerGenerator extends BaseFlowerGenerator {
   // 應用花瓣旋轉動畫
   _applyPetalRotation(particle, flowerParams, vc_final) {
     let amp = 1 / pow(map(particle.lifespan / particle.originalLive, 1, 0, 3, 0.3), 2) / 10 * flowerParams.rotateFactor;
-    particle.vector = this.rotateVectorInPlane(flowerParams.flowerCenterV, vc_final, particle.vector, amp);
+    particle.vector = Rotation3D.rotateInPlane(flowerParams.flowerCenterV, vc_final, particle.vector, amp);
     particle.vector = Rotation3D.rotateY(particle.vector, +sin(frameCount / 4 + particle.randomId + noise(frameCount / 3, particle.randomId)) / 30);
     particle.vector = Rotation3D.rotateZ(particle.vector, +cos(frameCount / 6 + particle.randomId + noise(frameCount / 3, particle.randomId, 50)) / 30);
     particle.vector = Rotation3D.rotateX(particle.vector, +sin(frameCount / 7 + particle.randomId + noise(frameCount / 3, particle.randomId, 500)) / 30);
     particle.vector = Rotation3D.rotateZ(particle.vector, +sin(frameCount / 50 + particle.randomId + noise(frameCount / 50, particle.randomId)) / 30);
   }
 
-  // 3D向量旋轉工具函數
-  rotateVectorInPlane(v1, v2, v4, ang) {
-    let normal = v1.cross(v2).normalize();
-    let projection = v4.copy().sub(normal.copy().mult(v4.dot(normal)));
-    let cosAng = cos(ang);
-    let sinAng = sin(ang);
-    let rotatedV4 = projection.copy().mult(cosAng).add(normal.cross(projection).mult(sinAng));
-    return rotatedV4;
-  }
-}
-
-
-// 匯出類別
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    LycorisFlower,
-    LycorisBrushManager,
-    LycorisFlowerGenerator
-  };
-}
-
-if (typeof window !== 'undefined') {
-  window.LycorisFlower = LycorisFlower;
-  window.LycorisBrushManager = LycorisBrushManager;
-  window.LycorisFlowerGenerator = LycorisFlowerGenerator;
 }

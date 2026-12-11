@@ -9,7 +9,7 @@ class Particle {
       axis: createVector(random(-100, 100), random(-100, 100), random(-100, 100)).normalize(),
 
       // 渲染相關配置
-      renderType: "brush",
+      renderType: "brushImageLerp",
       renderJitter: 2,
       renderJitterFreq: 100,
       p2D: null,
@@ -148,11 +148,7 @@ class Particle {
 
     // 定義渲染方法映射表
     const renderMethods = {
-      brushImage: () => this.renderBrushImage(mainGraphics, headingAngle2D, naturalBrushRotation, currentRadius),
       brushImageLerp: () => this.renderBrushImageLerp(mainGraphics, headingAngle2D, naturalBrushRotation, currentRadius),
-      brush: () => this.renderBrush(mainGraphics, currentRadius),
-      splash: () => this.renderSplash(mainGraphics),
-      line: () => this.renderLine(mainGraphics),
       history: () => this.renderHistory(mainGraphics, angleX, angleY, angleZ, camera, fov, zoom),
       default: () => {
         mainGraphics.fill(this.color);
@@ -195,19 +191,6 @@ class Particle {
     }
   }
 
-  // 渲染 brushImage 類型
-  renderBrushImage(mainGraphics, headingAngle2D, naturalBrushRotation, radius) {
-    this.#renderBrushCommon(
-      mainGraphics,
-      headingAngle2D,
-      naturalBrushRotation,
-      radius,
-      () => {
-        mainGraphics.image(this.brush.getImage(), 0, 0, radius, radius);
-      }
-    );
-  }
-
   // 渲染 brushImageLerp 類型
   renderBrushImageLerp(mainGraphics, headingAngle2D, naturalBrushRotation, radius) {
     const lerpFactor = this.brushLerpMap(this.lifespan / this.originalLive);
@@ -231,53 +214,6 @@ class Particle {
         }
       }
     );
-  }
-
-  // 渲染 brush 類型
-  renderBrush(mainGraphics, radius) {
-    for (let i = 0; i < this.maxSegments; i++) {
-      let lerpPoint = p5.Vector.lerp(this.p2D, this.p2D2, i / this.maxSegments);
-      for (let j = 0; j < 3; j++) {
-        mainGraphics.stroke(this.color);
-        mainGraphics.strokeWeight(radius * 0.8);
-        mainGraphics.point(lerpPoint.x + random(random(-1, 1)) * 1.2, lerpPoint.y + random(random(-1, 1)) * 1.2);
-      }
-    }
-  }
-
-  // 渲染 splash 類型
-  renderSplash(mainGraphics) {
-    for (let i = 0; i < 350; i++) {
-      this.color.setAlpha(random(1));
-      mainGraphics.stroke(this.color);
-      mainGraphics.strokeWeight(random(1.5));
-
-      // splashRadius 是計算濺射效果的隨機半徑 (random radius)
-      let splashRadius = (1 - random(random())) * this.radius * 0.5 * random(0.9, 1.1);
-
-      // splashAngle 是濺射效果的隨機角度 (angle)
-      let splashAngle = random(TWO_PI);
-
-      // 使用極座標計算濺射效果的位置
-      mainGraphics.point(
-        this.p2D.x + splashRadius * cos(splashAngle),
-        this.p2D.y + splashRadius * sin(splashAngle)
-      );
-    }
-    this.color.setAlpha(1);
-  }
-
-  // 渲染 line 類型
-  renderLine(mainGraphics) {
-    this.color.setAlpha(0.01);
-    for (let i = 0; i < 1; i++) {
-      mainGraphics.stroke(this.color);
-      for (let j = 0; j < 3; j++) {
-        mainGraphics.strokeWeight(this.radius * 8);
-        mainGraphics.line(this.p2D.x, this.p2D.y, this.p2D2.x, this.p2D2.y);
-      }
-    }
-    this.color.setAlpha(1);
   }
 
   // 渲染 history 類型

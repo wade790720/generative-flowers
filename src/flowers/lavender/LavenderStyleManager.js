@@ -153,12 +153,6 @@ class LavenderStyleManager extends BaseStyleManager {
   
   // 實現基類的抽象方法：初始化 Lavender 畫刷管理器
   initializeBrushManager() {
-    // 檢查所有必要的依賴
-    if (typeof window.FlowerBrushManager === 'undefined') {
-      console.error('[ERROR] FlowerBrushManager 未找到，請確保 FlowerBase.js 已載入');
-      return false;
-    }
-    
     if (typeof brushManager !== 'undefined' && brushManager) {
       // 重用現有的 brushManager
       this.brushManager = brushManager;
@@ -168,7 +162,7 @@ class LavenderStyleManager extends BaseStyleManager {
     } else {
       // 創建新的畫刷管理器
       try {
-        this.brushManager = new window.FlowerBrushManager(this.currentStyle.config);
+        this.brushManager = new FlowerBrushManager(this.currentStyle.config);
         this.brushManager.initializeAllBrushes();
         return true;
       } catch (error) {
@@ -184,6 +178,3 @@ class LavenderStyleManager extends BaseStyleManager {
     generateFlowers({ flowerCount: 40, position: { x: [-200, 200], y: [-30, 30], z: [-200, 200] } });
   }
 }
-
-// 使用通用模組匯出
-createModuleExports(LavenderStyleManager, LAVENDER_STYLES, 'LavenderStyleManager');

@@ -22,17 +22,6 @@ if (typeof LavenderStyleManager !== 'undefined') {
   }
 }
 
-// 獲取 Lavender 風格配置的函數 - 委託給 LavenderFlower
-function getLavenderStyleConfig(styleName = 'default') {
-  if (typeof LavenderFlower !== 'undefined') {
-    const lavender = new LavenderFlower();
-    return lavender.getStyleConfig(styleName);
-  }
-  
-  // 備用配置
-  return LavenderFlower._getDefaultConfig();
-}
-
 // 薰衣草實例和畫刷管理器
 let lavenderFlower = null;
 let brushManager = null;
@@ -69,35 +58,6 @@ function generateFlowers(options = {}) {
     }
   }
   lavenderFlower.generateFlowers(options);
-}
-
-// 3D向量數學工具函數 - 處理複雜的向量旋轉運算
-function rotateVectorInPlane(v1, v2, v4, ang) {
-  // 計算兩個向量定義的平面的法向量
-  let normal = v1.cross(v2).normalize();
-
-  // 將目標向量投影到該平面上
-  let projection = v4.copy().sub(normal.copy().mult(v4.dot(normal)));
-
-  // 使用羅德里格旋轉公式進行平面內旋轉
-  let cosAng = cos(ang);
-  let sinAng = sin(ang);
-  let rotatedV4 = projection.copy().mult(cosAng).add(normal.cross(projection).mult(sinAng));
-
-  return rotatedV4;
-}
-
-// 生成單株植物 - 委託給 FlowerStemGenerator
-function generateFlowerPlant(pos, layerInfo = { depth: 0.5, scale: 1.0, focus: true }) {
-  const plantConfig = {
-    position: pos,
-    scale: layerInfo.scale,
-    focusLevel: layerInfo.focus ? 1.0 : map(layerInfo.depth, 0, 1, 0.8, 0.3),
-    curveIntensity: map(layerInfo.depth, 0, 1, 1.5, 0.8),
-    colorSaturation: map(layerInfo.depth, 0, 1, 1.0, 0.6)
-  };
-  
-  FlowerStemGenerator.generateStem(pos, plantConfig);
 }
 
 // 【步驟4】花莖生成器 - 專門負責生成花朵植物的莖部
@@ -223,18 +183,3 @@ class FlowerGenerator {
 
 // 全域花朵生成器實例
 const flowerGenerator = new FlowerGenerator();
-
-
-
-// 匯出主要函數和類別供外部使用
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    generateFlowers,
-    getLavenderStyleConfig,
-    FlowerStemGenerator
-  };
-}
-
-if (typeof window !== 'undefined') {
-  window.FlowerStemGenerator = FlowerStemGenerator;
-}

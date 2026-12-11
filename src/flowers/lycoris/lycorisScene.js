@@ -18,16 +18,6 @@ if (typeof LycorisStyleManager !== 'undefined') {
   }
 }
 
-// 獲取彼岸花風格配置 - 委託給 LycorisFlower
-function getLycorisStyleConfig(styleName = 'default') {
-  if (typeof LycorisFlower !== 'undefined') {
-    const lycoris = new LycorisFlower();
-    return lycoris.getStyleConfig(styleName);
-  }
-  
-  return LycorisFlower._getDefaultConfig();
-}
-
 // 彼岸花實例和畫刷管理器
 let lycorisFlower = null;
 let brushManager = null;
@@ -64,27 +54,6 @@ function generateFlowers(options = {}) {
     }
   }
   lycorisFlower.generateFlowers(options);
-}
-
-// 3D向量數學工具函數 - 處理複雜的向量旋轉運算
-function rotateVectorInPlane(v1, v2, v4, ang) {
-  // 計算兩個向量定義的平面的法向量
-  let normal = v1.cross(v2).normalize();
-
-  // 將目標向量投影到該平面上
-  let projection = v4.copy().sub(normal.copy().mult(v4.dot(normal)));
-
-  // 使用羅德里格旋轉公式進行平面內旋轉
-  let cosAng = cos(ang);
-  let sinAng = sin(ang);
-  let rotatedV4 = projection.copy().mult(cosAng).add(normal.cross(projection).mult(sinAng));
-
-  return rotatedV4;
-}
-
-// 生成單株植物 - 委託給 FlowerStemGenerator
-function generateFlowerPlant(pos) {
-  FlowerStemGenerator.generateStem(pos);
 }
 
 // 花莖生成器
@@ -212,19 +181,3 @@ class FlowerEndGenerator {
 
 // 全域花朵結尾效果生成器實例
 const flowerEndGenerator = new FlowerEndGenerator();
-
-
-// 匯出主要函數和類別供外部使用
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    generateFlowers,
-    getLycorisStyleConfig,
-    FlowerStemGenerator,
-    FlowerEndGenerator
-  };
-}
-
-if (typeof window !== 'undefined') {
-  window.FlowerStemGenerator = FlowerStemGenerator;
-  window.FlowerEndGenerator = FlowerEndGenerator;
-}

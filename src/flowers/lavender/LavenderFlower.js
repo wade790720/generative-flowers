@@ -2,140 +2,16 @@
 // 繼承 FlowerBase，實現薰衣草特有的邏輯
 
 class LavenderFlower extends FlowerBase {
-  constructor(styleConfig) {
-    // 如果沒有提供配置，使用預設配置
-    if (!styleConfig) {
-      styleConfig = LavenderFlower._getDefaultConfig();
-    }
-    super('lavender', styleConfig);
-    // 使用薰衣草專用的畫刷管理器
-    this.brushManager = new LavenderBrushManager(this.brushManager.brushConfigs);
-  }
-
-  // 靜態方法獲取預設配置
-  static _getDefaultConfig() {
-    return {
-      green: {
-        count: 6,
-        settings: {
-          brushColor: () => color(random(140, 160), random(35, 55), random(20, 35)),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(30, 150),
-          brushColorVariant: 0.4,
-          brushCanvasSize: 160,
-          aspectRatio: 0.12
-        }
-      },
-      purple: {
-        count: 8,
-        settings: {
-          brushColor: () => color(random(265, 280), random(45, 65), random(35, 55)),
-          brushAlpha: 0.85,
-          brushNoiseScale: () => random(15, 70),
-          brushColorVariant: 0.3,
-          aspectRatio: 0.5,
-          brushCanvasSize: 120,
-          brushTimeFactor: 0.08
-        }
-      },
-      black: {
-        count: 5,
-        settings: {
-          brushColor: () => color(random(0, 30), random(90, 100), random(5, 25)),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(15, 200),
-          brushColorVariant: 0.5,
-          brushCanvasSize: 180,
-          aspectRatio: 0.09,
-          brushTimeFactor: 0.15
-        }
-      },
-      white: {
-        count: 2,
-        settings: {
-          brushColor: () => color(random(0, 10), random(0, 20), random(90, 100)),
-          brushAlpha: 0.3,
-          brushNoiseScale: () => random(100, 500),
-          brushColorVariant: 0.5,
-          aspectRatio: 0.7,
-          brushCanvasSize: 50,
-          brushTimeFactor: 0.1
-        }
-      }
-    };
-  }
-
-  // 獲取薰衣草風格配置
-  getStyleConfig(styleName = 'default') {
-    if (typeof window !== 'undefined' && window.LavenderStyleManager) {
-      const styleManager = new window.LavenderStyleManager();
-      const styles = styleManager.styles;
-      return styles[styleName]?.config || styles.default?.config;
-    }
-    
-    return this.getDefaultConfig();
-  }
-
-  // 薰衣草預設配置
-  getDefaultConfig() {
-    return {
-      green: {
-        count: 6,
-        settings: {
-          brushColor: () => color(random(140, 160), random(35, 55), random(20, 35)),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(30, 150),
-          brushColorVariant: 0.4,
-          brushCanvasSize: 160,
-          aspectRatio: 0.12
-        }
-      },
-      purple: {
-        count: 8,
-        settings: {
-          brushColor: () => color(random(265, 280), random(45, 65), random(35, 55)),
-          brushAlpha: 0.85,
-          brushNoiseScale: () => random(15, 70),
-          brushColorVariant: 0.3,
-          aspectRatio: 0.5,
-          brushCanvasSize: 120,
-          brushTimeFactor: 0.08
-        }
-      },
-      black: {
-        count: 5,
-        settings: {
-          brushColor: () => color(random(0, 30), random(90, 100), random(5, 25)),
-          brushAlpha: 1,
-          brushNoiseScale: () => random(15, 200),
-          brushColorVariant: 0.5,
-          brushCanvasSize: 180,
-          aspectRatio: 0.09,
-          brushTimeFactor: 0.15
-        }
-      },
-      white: {
-        count: 2,
-        settings: {
-          brushColor: () => color(random(0, 10), random(0, 20), random(90, 100)),
-          brushAlpha: 0.3,
-          brushNoiseScale: () => random(100, 500),
-          brushColorVariant: 0.5,
-          aspectRatio: 0.7,
-          brushCanvasSize: 50,
-          brushTimeFactor: 0.1
-        }
-      }
-    };
+  constructor() {
+    super('lavender');
+    this.brushManager = new LavenderBrushManager();
   }
 
   // 薰衣草專用花朵生成 - 支援叢生模式和世界級構圖
   generateFlowers(options = {}) {
     const {
-      style = 'default',
       flowerCount = 40,
       position = { x: [-100, 100], y: [-20, 20], z: [-100, 100] },
-      customStyle = null,
       clusterMode = false
     } = options;
 
@@ -225,16 +101,6 @@ class LavenderFlower extends FlowerBase {
     FlowerStemGenerator.generateStem(pos, plantConfig);
   }
 
-  // 實現薰衣草特有的花瓣邏輯
-  createSpecificPetals() {
-    // 薰衣草特色：密集向上內彎的花穗
-    return {
-      petalCount: int(random(12, 24)),  // 薰衣草花穗：12-24片密集花瓣
-      vectorMultiplier: -0.8,           // 向內彎曲
-      shrinkFactor: 0.995,
-      petalShape: 'inward'              // 內彎形狀
-    };
-  }
 }
 
 // 薰衣草專用畫刷管理器
@@ -373,35 +239,11 @@ class LavenderFlowerGenerator extends BaseFlowerGenerator {
   // 應用花瓣旋轉動畫
   _applyPetalRotation(particle, flowerParams, vc_final) {
     let amp = 1 / pow(map(particle.lifespan / particle.originalLive, 1, 0, 3, 0.3), 2) / 10 * flowerParams.rotateFactor;
-    particle.vector = this.rotateVectorInPlane(flowerParams.flowerCenterV, vc_final, particle.vector, amp);
+    particle.vector = Rotation3D.rotateInPlane(flowerParams.flowerCenterV, vc_final, particle.vector, amp);
     particle.vector = Rotation3D.rotateY(particle.vector, +sin(frameCount / 4 + particle.randomId + noise(frameCount / 3, particle.randomId)) / 30);
     particle.vector = Rotation3D.rotateZ(particle.vector, +cos(frameCount / 6 + particle.randomId + noise(frameCount / 3, particle.randomId, 50)) / 30);
     particle.vector = Rotation3D.rotateX(particle.vector, +sin(frameCount / 7 + particle.randomId + noise(frameCount / 3, particle.randomId, 500)) / 30);
     particle.vector = Rotation3D.rotateZ(particle.vector, +sin(frameCount / 50 + particle.randomId + noise(frameCount / 50, particle.randomId)) / 30);
   }
 
-  // 3D向量旋轉工具函數
-  rotateVectorInPlane(v1, v2, v4, ang) {
-    let normal = v1.cross(v2).normalize();
-    let projection = v4.copy().sub(normal.copy().mult(v4.dot(normal)));
-    let cosAng = cos(ang);
-    let sinAng = sin(ang);
-    let rotatedV4 = projection.copy().mult(cosAng).add(normal.cross(projection).mult(sinAng));
-    return rotatedV4;
-  }
-}
-
-// 匯出類別
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    LavenderFlower,
-    LavenderBrushManager,
-    LavenderFlowerGenerator
-  };
-}
-
-if (typeof window !== 'undefined') {
-  window.LavenderFlower = LavenderFlower;
-  window.LavenderBrushManager = LavenderBrushManager;
-  window.LavenderFlowerGenerator = LavenderFlowerGenerator;
 }

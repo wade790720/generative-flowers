@@ -67,6 +67,13 @@ class Rotation3D {
   /**
    * 沿X軸旋轉
    */
+  // 把 v4 投影到 v1、v2 張成的平面上，再在平面內轉 ang（羅德里格旋轉）
+  static rotateInPlane(v1, v2, v4, ang) {
+    const normal = v1.cross(v2).normalize();
+    const projection = v4.copy().sub(normal.copy().mult(v4.dot(normal)));
+    return projection.copy().mult(cos(ang)).add(normal.cross(projection).mult(sin(ang)));
+  }
+
   static rotateX(point, angle) {
     return this.rotateAroundAxis(point, createVector(1, 0, 0), angle);
   }

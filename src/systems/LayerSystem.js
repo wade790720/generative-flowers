@@ -9,8 +9,6 @@ class Layer {
       name: "Unnamed Layer",
       zIndex: 0,
       position: createVector(0, 0),
-      velocity: createVector(0, 0),
-      acceleration: createVector(0, 0),
       rotation: 0,
       scale: 1.02,
       speed: random(0.01, 0.05),
@@ -46,24 +44,6 @@ class Layer {
     }
   }
 
-  // 更新圖層位置
-  updatePosition() {
-    this.velocity.add(this.acceleration);
-    this.position.add(this.velocity);
-
-    // 邊界反彈檢查
-    if (this.position.x > windowWidth || this.position.x < 0) {
-      this.velocity.x *= -1;
-    }
-    if (this.position.y > windowHeight || this.position.y < 0) {
-      this.velocity.y *= -1;
-    }
-  }
-
-  // 應用物理力
-  applyForce(force) {
-    this.acceleration.add(force);
-  }
 }
 
 // 圖層系統 - 管理多個繪圖層
@@ -156,7 +136,6 @@ class LayerSystem {
         layer.position.x = sin(frameCount / 250 + layer.randomId + mouseX / 500) * width / 50;
         layer.position.y = cos(frameCount / 450 + layer.randomId + mouseY / 500) * width / 80;
         layer.rotation = cos(frameCount / 800 + layer.randomId) / 100;
-        layer.updatePosition();
       } catch (error) {
         console.error('[LAYER] Error updating layer:', error);
       }
@@ -202,38 +181,6 @@ class LayerSystem {
     }
   }
 
-  // 根據名稱獲取圖層
-  getLayerByName(name) {
-    return this.layers.find(layer => layer.name === name);
-  }
-
-  // 根據索引獲取圖層
-  getLayerByIndex(index) {
-    if (index < 0 || index >= this.layers.length) {
-      return null;
-    }
-    return this.layers[index];
-  }
-
-  // 設定圖層的 z-index
-  setLayerZIndex(name, newIndex) {
-    let layer = this.getLayerByName(name);
-    if (layer) {
-      layer.zIndex = newIndex;
-      this.sortLayers();
-    }
-  }
-
-  // 設定圖層的位移、旋轉和縮放
-  setLayerTransform(name, x, y, rotation, scale) {
-    let layer = this.getLayerByName(name);
-    if (layer) {
-      layer.position.set(x, y);
-      layer.rotation = rotation;
-      layer.scale = scale;
-    }
-  }
-
   // 獲取圖層數量  
   get layerCount() {
     return this.disposed ? 0 : this.layers.length;
@@ -262,13 +209,4 @@ class LayerSystem {
     return filteredLayers[randomIndex];
   }
   
-  // 獲取系統統計
-  getStats() {
-    return {
-      totalLayers: this.layers.length,
-      activeLayers: this.layers.filter(l => l && l.graphics).length,
-      disposed: this.disposed,
-      resourceStats: this.resourceManager ? this.resourceManager.getStats() : null
-    };
-  }
 }

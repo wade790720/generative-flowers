@@ -73,14 +73,6 @@ class BrushSystem {
     this.brushes = [];
   }
 
-  // 獲取系統統計
-  getStats() {
-    return {
-      totalBrushes: this.brushes.length,
-      activeBrushes: this.brushes.filter(b => b.brushImage).length,
-      resourceStats: this.resourceManager.getStats()
-    };
-  }
 }
 
 // 畫刷類 - 單一畫刷實例管理

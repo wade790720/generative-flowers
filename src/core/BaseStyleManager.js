@@ -198,33 +198,3 @@ class BaseStyleManager {
   }
 }
 
-// 工具函數：創建模組匯出
-function createModuleExports(StyleManagerClass, stylesObject, windowKey) {
-  // 暴露到全域作用域
-  if (typeof window !== 'undefined') {
-    window[windowKey] = StyleManagerClass;
-    window[`${windowKey.replace('Manager', '').toUpperCase()}_STYLES`] = stylesObject;
-  }
-  
-  // 匯出給模組系統使用
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-      [StyleManagerClass.name]: StyleManagerClass,
-      [`${StyleManagerClass.name.replace('Manager', '').toUpperCase()}_STYLES`]: stylesObject
-    };
-  }
-}
-
-// 暴露基礎類別
-if (typeof window !== 'undefined') {
-  window.BaseStyleManager = BaseStyleManager;
-  window.createModuleExports = createModuleExports;
-}
-
-// 匯出給模組系統使用
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    BaseStyleManager,
-    createModuleExports
-  };
-}
