@@ -19,7 +19,7 @@ const LAVENDER_STYLES = {
     name: '經典',
     config: {
       green: {
-        count: 6,
+        count: 3,
         settings: {
           brushColor: () => color(random(140, 160), random(35, 55), random(20, 35)),
           brushAlpha: 1,
@@ -30,7 +30,7 @@ const LAVENDER_STYLES = {
         }
       },
       purple: {
-        count: 8,
+        count: 3,
         settings: {
           brushColor: () => color(random(265, 280), random(45, 65), random(35, 55)),
           brushAlpha: 0.85,
@@ -42,7 +42,7 @@ const LAVENDER_STYLES = {
         }
       },
       black: {
-        count: 5,
+        count: 3,
         settings: {
           brushColor: () => color(random(350, 10), random(80, 95), random(10, 25)),
           brushAlpha: 0.9,
@@ -75,7 +75,7 @@ const LAVENDER_STYLES = {
     background: '#0a0b1f',
     config: {
       green: {
-        count: 6,
+        count: 3,
         settings: {
           brushColor: () => color(random(185, 200), random(15, 25), random(28, 42)),
           brushAlpha: 0.85,
@@ -86,7 +86,7 @@ const LAVENDER_STYLES = {
         }
       },
       purple: {
-        count: 15,
+        count: 3,
         settings: {
           brushColor: () => color(240, random(30, 45), random(75, 85)),
           brushAlpha: 0.8,
@@ -97,32 +97,8 @@ const LAVENDER_STYLES = {
           brushTimeFactor: 0.06
         }
       },
-      darkPurple: {
-        count: 10,
-        settings: {
-          brushColor: () => color(230, random(40, 55), random(25, 35)),
-          brushAlpha: 0.75,
-          brushNoiseScale: () => random(10, 60),
-          brushColorVariant: 0.4,
-          aspectRatio: 0.22,
-          brushCanvasSize: 110,
-          brushTimeFactor: 0.08
-        }
-      },
-      lightPurple: {
-        count: 12,
-        settings: {
-          brushColor: () => color(240, random(25, 40), random(60, 75)),
-          brushAlpha: 0.65,
-          brushNoiseScale: () => random(20, 100),
-          brushColorVariant: 0.3,
-          aspectRatio: 0.32,
-          brushCanvasSize: 140,
-          brushTimeFactor: 0.05
-        }
-      },
       white: {
-        count: 8,
+        count: 3,
         settings: {
           brushColor: () => color(245, random(45, 60), random(40, 50)),
           brushAlpha: 0.7,

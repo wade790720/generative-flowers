@@ -31,7 +31,7 @@ class BrushSystem {
   }
 
   // 釋放 Canvas 回資源池
-  releaseCanvas(canvas, size = null) {
+  releaseCanvas(canvas) {
     return this.resourceManager.releaseGraphics(canvas);
   }
 
@@ -44,7 +44,6 @@ class Brush {
       brushColor: color(0),
       brushAlpha: random(0.75, 1),
       brushCanvasSize: 200,
-      brushBaseSize: 40,
       brushNoiseScale: random(1, 3),
       brushColorVariant: random(0.2, 0.4) + 0.3 * random(),
       brushTimeFactor: 1,
@@ -66,7 +65,7 @@ class Brush {
   // 銷毀筆刷時釋放 canvas
   dispose() {
     if (this.brushImage && this.brushSystem) {
-      this.brushSystem.releaseCanvas(this.brushImage, this.brushCanvasSize);
+      this.brushSystem.releaseCanvas(this.brushImage);
       this.brushImage = null;
     }
   }
@@ -96,10 +95,6 @@ class Brush {
     return this.brushImage;
   }
 
-  update(color) {
-    if (color) this.brushColor = color;
-    this.updateBrushImage();
-  }
 }
 
 function mergeBrushHeads(brush1, brush2) {

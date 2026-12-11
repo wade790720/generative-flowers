@@ -1,9 +1,8 @@
 // LavenderFlower - 薰衣草專用類別
-// 繼承 FlowerBase，實現薰衣草特有的邏輯
+// 實現薰衣草特有的邏輯
 
-class LavenderFlower extends FlowerBase {
+class LavenderFlower {
   constructor() {
-    super('lavender');
     this.brushManager = new LavenderBrushManager();
   }
 
@@ -11,58 +10,17 @@ class LavenderFlower extends FlowerBase {
   generateFlowers(options = {}) {
     const {
       flowerCount = 40,
-      position = { x: [-100, 100], y: [-20, 20], z: [-100, 100] },
-      clusterMode = false
+      position = { x: [-100, 100], y: [-20, 20], z: [-100, 100] }
     } = options;
 
     colorMode(HSB);
 
     // 畫刷由 StyleManager.switchToStyle 準備好，這裡再產生一組只會佔記憶體
 
-    // 世界級三層景深佈局
-    const goldenRatio = 1.618;
     const centerX = (position.x[0] + position.x[1]) * 0.618;
     const centerZ = (position.z[0] + position.z[1]) * 0.382;
     
-    if (clusterMode) {
-      this._generateClusterMode(flowerCount, position, centerX, centerZ);
-    } else {
-      this._generateScatteredMode(flowerCount, position, centerX, centerZ);
-    }
-  }
-
-  // 叢生模式：前景、中景、遠景三層分布
-  _generateClusterMode(flowerCount, position, centerX, centerZ) {
-    const layers = [
-      { depth: 0.2, count: Math.ceil(flowerCount * 0.3), scale: 1.2, focus: true },
-      { depth: 0.5, count: Math.ceil(flowerCount * 0.5), scale: 1.0, focus: true },
-      { depth: 0.8, count: Math.ceil(flowerCount * 0.2), scale: 0.7, focus: false }
-    ];
-
-    layers.forEach((layer, layerIndex) => {
-      const clusterCount = Math.ceil(layer.count / 4);
-      
-      Array.from({ length: clusterCount }).forEach((_, clusterIndex) => {
-        const angle = clusterIndex * 2.399; // 黃金角137.5度
-        const radius = sqrt(clusterIndex) * 80;
-        
-        const clusterCenter = createVector(
-          centerX + cos(angle) * radius * layer.depth,
-          random(position.y[0], position.y[1]) + 300 - layerIndex * 50,
-          centerZ + sin(angle) * radius * layer.depth
-        );
-
-        const plantsInCluster = random(2, 6);
-        Array.from({ length: plantsInCluster }).forEach(() => {
-          const offset = createVector(
-            random(-30, 30) * layer.scale,
-            random(-10, 10),
-            random(-30, 30) * layer.scale
-          );
-          this.generateSinglePlant(clusterCenter.copy().add(offset), layer);
-        });
-      });
-    });
+    this._generateScatteredMode(flowerCount, position, centerX, centerZ);
   }
 
   // 散佈模式：使用斐波那契螺旋分布
@@ -80,22 +38,15 @@ class LavenderFlower extends FlowerBase {
         centerZ + sin(angle) * radius
       );
       
-      this.generateSinglePlant(plantPos, { 
-        depth: layerDepth, 
-        scale: scale, 
-        focus: layerDepth < 0.7 
-      });
+      this.generateSinglePlant(plantPos, { depth: layerDepth, scale });
     });
   }
 
   // 生成單株薰衣草植物
-  generateSinglePlant(pos, layerInfo = { depth: 0.5, scale: 1.0, focus: true }) {
+  generateSinglePlant(pos, layerInfo) {
     const plantConfig = {
-      position: pos,
       scale: layerInfo.scale,
-      focusLevel: layerInfo.focus ? 1.0 : map(layerInfo.depth, 0, 1, 0.8, 0.3),
-      curveIntensity: map(layerInfo.depth, 0, 1, 1.5, 0.8),
-      colorSaturation: map(layerInfo.depth, 0, 1, 1.0, 0.6)
+      curveIntensity: map(layerInfo.depth, 0, 1, 1.5, 0.8)
     };
     
     FlowerStemGenerator.generateStem(pos, plantConfig);
@@ -115,23 +66,10 @@ class LavenderBrushManager extends FlowerBrushManager {
     if (colorKeys.includes('purple') && colorKeys.includes('white')) {
       this.mixedBrushes.purpleWhite = this._generateMixedBrushes(this.brushes.purple, this.brushes.white);
     }
-    if (colorKeys.includes('purple') && (colorKeys.includes('black') || colorKeys.includes('shadow'))) {
-      const darkColor = this.brushes.black || this.brushes.shadow;
-      this.mixedBrushes.purpleDark = this._generateMixedBrushes(this.brushes.purple, darkColor);
+    if (colorKeys.includes('purple') && colorKeys.includes('black')) {
+      this.mixedBrushes.purpleDark = this._generateMixedBrushes(this.brushes.purple, this.brushes.black);
     }
     
-    // 日式風格特殊混合
-    if (colorKeys.includes('sakura') && colorKeys.includes('purple')) {
-      this.mixedBrushes.sakuraPurple = this._generateMixedBrushes(this.brushes.sakura, this.brushes.purple);
-    }
-    if (colorKeys.includes('gold') && colorKeys.includes('white')) {
-      this.mixedBrushes.goldWhite = this._generateMixedBrushes(this.brushes.gold, this.brushes.white);
-    }
-    
-    // 海洋風格特殊混合
-    if (colorKeys.includes('deepBlue') && colorKeys.includes('turquoise')) {
-      this.mixedBrushes.oceanBlend = this._generateMixedBrushes(this.brushes.deepBlue, this.brushes.turquoise);
-    }
   }
 
   // 薰衣草專用花瓣畫刷選擇
@@ -141,17 +79,7 @@ class LavenderBrushManager extends FlowerBrushManager {
     // 基本色彩選項
     if (this.brushes.purple) availableOptions.push(this.brushes.purple);
     if (this.brushes.white) availableOptions.push(this.brushes.white);
-    if (this.brushes.sakura) availableOptions.push(this.brushes.sakura);
-    if (this.brushes.lightBlue) availableOptions.push(this.brushes.lightBlue);
-    if (this.brushes.turquoise) availableOptions.push(this.brushes.turquoise);
-    if (this.brushes.celadon) availableOptions.push(this.brushes.celadon);
-    if (this.brushes.deepBlue) availableOptions.push(this.brushes.deepBlue);
-    
-    // 混合色彩選項
     if (this.mixedBrushes.purpleWhite) availableOptions.push(this.mixedBrushes.purpleWhite);
-    if (this.mixedBrushes.sakuraPurple) availableOptions.push(this.mixedBrushes.sakuraPurple);
-    if (this.mixedBrushes.oceanBlend) availableOptions.push(this.mixedBrushes.oceanBlend);
-    if (this.mixedBrushes.goldWhite) availableOptions.push(this.mixedBrushes.goldWhite);
     
     // 如果沒有找到合適的選項，回退到基本配色
     if (availableOptions.length === 0) {

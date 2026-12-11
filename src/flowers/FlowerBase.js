@@ -1,21 +1,10 @@
-// FlowerBase - 花朵系統基礎類別
-// 提供所有花朵類型的通用功能和介面
+// 各花種共用的畫刷管理器與花朵生成器基礎類別
 
-class FlowerBase {
-  constructor(flowerType) {
-    this.flowerType = flowerType;
-  }
-
-}
-
-// 通用花朵畫刷管理器基礎類別 - 動態畫刷池
 class FlowerBrushManager {
   constructor(styleConfig = {}) {
     this.brushes = {};
     this.mixedBrushes = {};
     this.brushConfigs = styleConfig;
-    
-    this.maxBrushesPerType = 3;  // 每種顏色最多建立幾支畫刷
   }
 
   // 更新風格配置 - 不清除現有畫刷，允許重用
@@ -37,9 +26,7 @@ class FlowerBrushManager {
   // 生成指定數量的畫刷 - 使用動態池
   _generateBrushSet(config, colorType) {
     const brushes = [];
-    const targetCount = Math.min(config.count, this.maxBrushesPerType);
-    
-    for (let i = 0; i < targetCount; i++) {
+    for (let i = 0; i < config.count; i++) {
       brushes.push(this._createBrush(config));
     }
     return brushes;
@@ -146,9 +133,4 @@ class BaseFlowerGenerator {
     };
   }
 
-  // 生成花瓣 - 基礎版本，子類別可以重寫
-  _generatePetals(stemParticle, flowerParams) {
-    // 基礎花瓣生成邏輯
-    console.log('Basic petal generation - should be overridden by subclass');
-  }
 }

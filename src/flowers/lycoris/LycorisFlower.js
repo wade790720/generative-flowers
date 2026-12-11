@@ -1,9 +1,8 @@
 // LycorisFlower - 彼岸花專用類別
-// 繼承 FlowerBase，實現彼岸花特有的邏輯
+// 實現彼岸花特有的邏輯
 
-class LycorisFlower extends FlowerBase {
+class LycorisFlower {
   constructor() {
-    super('lycoris');
     this.brushManager = new LycorisBrushManager();
   }
 
@@ -11,8 +10,7 @@ class LycorisFlower extends FlowerBase {
   generateFlowers(options = {}) {
     const {
       flowerCount = 30,
-      position = { x: [-100, 100], y: [-20, 20], z: [-100, 100] },
-      scatterMode = true
+      position = { x: [-100, 100], y: [-20, 20], z: [-100, 100] }
     } = options;
 
     colorMode(HSB);
@@ -22,30 +20,7 @@ class LycorisFlower extends FlowerBase {
     const centerX = (position.x[0] + position.x[1]) * 0.618;
     const centerZ = (position.z[0] + position.z[1]) * 0.382;
 
-    if (scatterMode) {
-      this._generateScatteredMode(flowerCount, position, centerX, centerZ);
-    } else {
-      this._generateGridMode(flowerCount, position);
-    }
-  }
-
-  // 網格模式：規則排列
-  _generateGridMode(flowerCount, position) {
-    const gridSize = Math.ceil(sqrt(flowerCount));
-    const xStep = (position.x[1] - position.x[0]) / (gridSize - 1);
-    const zStep = (position.z[1] - position.z[0]) / (gridSize - 1);
-    
-    for (let i = 0; i < gridSize; i++) {
-      for (let j = 0; j < gridSize && (i * gridSize + j) < flowerCount; j++) {
-        const plantPos = createVector(
-          position.x[0] + i * xStep + random(-xStep * 0.2, xStep * 0.2),
-          random(position.y[0], position.y[1]) + 300,
-          position.z[0] + j * zStep + random(-zStep * 0.2, zStep * 0.2)
-        );
-        
-        this.generateSinglePlant(plantPos);
-      }
-    }
+    this._generateScatteredMode(flowerCount, position, centerX, centerZ);
   }
 
   // 散佈模式：使用斐波那契螺旋分布
@@ -55,7 +30,6 @@ class LycorisFlower extends FlowerBase {
       const radius = sqrt(i) * 25;
       
       const layerDepth = (sin(angle * 0.5) + 1) * 0.5;
-      const scale = map(layerDepth, 0, 1, 0.6, 1.2);
       
       const plantPos = createVector(
         centerX + cos(angle) * radius,
@@ -63,17 +37,8 @@ class LycorisFlower extends FlowerBase {
         centerZ + sin(angle) * radius
       );
       
-      this.generateSinglePlant(plantPos, { 
-        depth: layerDepth, 
-        scale: scale, 
-        focus: layerDepth < 0.7 
-      });
+      FlowerStemGenerator.generateStem(plantPos);
     });
-  }
-
-  // 生成單株彼岸花植物
-  generateSinglePlant(pos) {
-    FlowerStemGenerator.generateStem(pos);
   }
 
 }
@@ -119,6 +84,11 @@ class LycorisBrushManager extends FlowerBrushManager {
 
 // 彼岸花專用花朵生成器
 class LycorisFlowerGenerator extends BaseFlowerGenerator {
+  generateFlower(stemParticle) {
+    super.generateFlower(stemParticle);
+    this._generateStamens(stemParticle, this._calculateFlowerParameters(stemParticle));
+  }
+
   // 彼岸花特有的花朵參數計算
   _calculateFlowerParameters(stemParticle) {
     const baseParams = super._calculateFlowerParameters(stemParticle);

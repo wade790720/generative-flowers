@@ -5,48 +5,17 @@
 // 載入基礎類別和薰衣草專用類別
 // 注意：這些檔案需要在此檔案之前載入
 
-// Lavender 風格管理器初始化
-if (typeof LavenderStyleManager !== 'undefined') {
-  if (typeof styleManager === 'undefined' || !styleManager) {
-    window.styleManager = new LavenderStyleManager();
-    
-    // 初始化方法 - 等待 SceneManager 準備完成
-    window.styleManager.initializeDefault = function() {
-      // 等待 SceneManager 準備完成
-      if (typeof sceneManager !== 'undefined') {
-        this.switchToStyle('default');
-        this.startAutoRotation();
-      } else {
-      }
-    };
-  }
-}
+window.styleManager = new LavenderStyleManager();
+window.styleManager.initializeDefault = function() {
+  this.switchToStyle('default');
+  this.startAutoRotation();
+};
 
-// 薰衣草實例和畫刷管理器
-let lavenderFlower = null;
-let brushManager = null;
+const lavenderFlower = new LavenderFlower();
+const brushManager = lavenderFlower.brushManager;
+const flowerGenerator = new LavenderFlowerGenerator(brushManager);
 
-// 初始化函數
-function initializeLavender() {
-  if (typeof LavenderFlower !== 'undefined') {
-    lavenderFlower = new LavenderFlower();
-    brushManager = lavenderFlower.brushManager;
-  } else {
-    console.warn('[SYSTEM] LavenderFlower class not found');
-  }
-}
-
-initializeLavender();
-
-// 【入口函數】主要花朵生成函數
 function generateFlowers(options = {}) {
-  if (!lavenderFlower) {
-    initializeLavender();
-    if (!lavenderFlower) {
-      console.error('[SYSTEM] Failed to initialize LavenderFlower');
-      return;
-    }
-  }
   lavenderFlower.generateFlowers(options);
 }
 
@@ -76,7 +45,6 @@ class FlowerStemGenerator {
       renderType: "brushImageLerp",
       speedLimit: 3,
       isBrushRotateFollowVelocity: true,
-      plantConfig: plantConfig,             // 傳遞構圖配置
       curvePhase: random(TWO_PI),           // S曲線相位
       curveAmplitude: curveIntensity * random(0.3, 0.8), // S曲線幅度
 
@@ -121,7 +89,6 @@ class FlowerStemGenerator {
         const groupWave = sin(frameCount / 30 + _this.p.x * 0.01) * 0.3;
         _this.p.x += groupWave;
         
-        if (_this.r < 0.01) _this.r = 0;
       }
     };
   }
@@ -137,39 +104,10 @@ class FlowerStemGenerator {
     );
 
     // 選擇繪製圖層
-    let plantDrawingLayer = layerSystem.getRandomLayer(0);
+    let plantDrawingLayer = layerSystem.getRandomLayer();
 
     // 創建花莖粒子配置並加入場景
     const particleConfig = this.createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer, plantConfig);
     sceneManager.addParticle(new Particle(particleConfig));
   }
 }
-
-
-// 花朵生成器適配器 - 委託給 LavenderFlowerGenerator
-class FlowerGenerator {
-  constructor() {
-    // 延遲初始化真正的生成器
-    this.actualGenerator = null;
-  }
-
-  // 確保真正的生成器已初始化
-  _ensureGenerator() {
-    if (!this.actualGenerator && typeof LavenderFlowerGenerator !== 'undefined' && brushManager) {
-      this.actualGenerator = new LavenderFlowerGenerator(brushManager);
-    }
-  }
-
-  // 生成花朵 - 委託給真正的生成器
-  generateFlower(stemParticle) {
-    this._ensureGenerator();
-    if (this.actualGenerator) {
-      this.actualGenerator.generateFlower(stemParticle);
-    } else {
-      console.warn('[SYSTEM] LavenderFlowerGenerator not available');
-    }
-  }
-}
-
-// 全域花朵生成器實例
-const flowerGenerator = new FlowerGenerator();

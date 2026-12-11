@@ -1,7 +1,6 @@
 class DebugManager {
   constructor() {
     this.isEnabled = false;
-    this.autoControl = true;
   }
 
   setEnabled(enabled) {
@@ -31,21 +30,11 @@ class DebugManager {
   updateSceneState(state) {
     if (!this.isEnabled) return state;
     
-    if (this.autoControl) {
-      return {
-        angles: {
-          angleX: PI / 4,
-          angleY: frameCount / 100,
-          angleZ: sin(state.angles.angleY) / 5
-        }
-      };
-    }
-    
     return {
       angles: {
-        angleX: PI / 8,
-        angleY: state.angles.angleY,
-        angleZ: state.angles.angleZ
+        angleX: PI / 4,
+        angleY: frameCount / 100,
+        angleZ: sin(state.angles.angleY) / 5
       }
     };
   }

@@ -98,7 +98,8 @@ function keyPressed() {
   if (key === 'd' || key === 'D') {
     const newDebugState = appConfig.toggleDebug();
     debugManager.setEnabled(newDebugState);
-    console.log('[SYSTEM] Debug mode toggled:', newDebugState);
+    // 除錯模式會清掉圖層、把粒子改畫成線，關掉時重新長一次目前的風格
+    if (!newDebugState) styleManager.switchToStyle(styleManager.currentStyleName);
   }
 
   // s 鍵：存圖

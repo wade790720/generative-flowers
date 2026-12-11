@@ -5,44 +5,17 @@
 // 載入基礎類別和彼岸花專用類別
 // 注意：這些檔案需要在此檔案之前載入
 
-// Lycoris 風格管理器初始化
-if (typeof LycorisStyleManager !== 'undefined') {
-  if (typeof styleManager === 'undefined' || !styleManager) {
-    window.styleManager = new LycorisStyleManager();
-    
-    // 添加初始化方法
-    window.styleManager.initializeDefault = function() {
-      this.switchToStyle('default');
-      this.startAutoRotation();
-    };
-  }
-}
+window.styleManager = new LycorisStyleManager();
+window.styleManager.initializeDefault = function() {
+  this.switchToStyle('default');
+  this.startAutoRotation();
+};
 
-// 彼岸花實例和畫刷管理器
-let lycorisFlower = null;
-let brushManager = null;
+const lycorisFlower = new LycorisFlower();
+const brushManager = lycorisFlower.brushManager;
+const flowerGenerator = new LycorisFlowerGenerator(brushManager);
 
-// 初始化函數
-function initializeLycoris() {
-  if (typeof LycorisFlower !== 'undefined') {
-    lycorisFlower = new LycorisFlower();
-    brushManager = lycorisFlower.brushManager;
-  } else {
-    console.warn('[SYSTEM] LycorisFlower class not found');
-  }
-}
-
-initializeLycoris();
-
-// 主花朵生成函數
 function generateFlowers(options = {}) {
-  if (!lycorisFlower) {
-    initializeLycoris();
-    if (!lycorisFlower) {
-      console.error('[SYSTEM] Failed to initialize LycorisFlower');
-      return;
-    }
-  }
   lycorisFlower.generateFlowers(options);
 }
 
@@ -79,7 +52,6 @@ class FlowerStemGenerator {
         _this.p.x += map(noise(_this.randomId, frameCount / 30), 0, 1, -1, 1) * 1.1;
         _this.p.y += map(noise(frameCount / 30, _this.randomId, 1000), 0, 1, -1, 1) * 1.1;
         _this.p.z += map(noise(1000, _this.randomId, frameCount / 30), 0, 1, -1, 1) * 1.1;
-        if (_this.r < 0.01) _this.r = 0;
       }
     };
   }
@@ -95,44 +67,13 @@ class FlowerStemGenerator {
     );
 
     // 選擇繪製圖層
-    let plantDrawingLayer = layerSystem.getRandomLayer(0);
+    let plantDrawingLayer = layerSystem.getRandomLayer();
 
     // 創建花莖粒子配置並加入場景
     const particleConfig = this.createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer);
     sceneManager.addParticle(new Particle(particleConfig));
   }
 }
-
-
-// 花朵生成器適配器 - 委託給 LycorisFlowerGenerator
-class FlowerGenerator {
-  constructor() {
-    // 延遲初始化真正的生成器
-    this.actualGenerator = null;
-  }
-
-  // 確保真正的生成器已初始化
-  _ensureGenerator() {
-    if (!this.actualGenerator && typeof LycorisFlowerGenerator !== 'undefined' && brushManager) {
-      this.actualGenerator = new LycorisFlowerGenerator(brushManager);
-    }
-  }
-
-  // 生成花朵
-  generateFlower(stemParticle) {
-    this._ensureGenerator();
-    if (this.actualGenerator) {
-      this.actualGenerator.generateFlower(stemParticle);
-      this.actualGenerator._generateStamens(stemParticle, 
-        this.actualGenerator._calculateFlowerParameters(stemParticle));
-    } else {
-      console.warn('[SYSTEM] LycorisFlowerGenerator not available');
-    }
-  }
-}
-
-// 全域花朵生成器實例
-const flowerGenerator = new FlowerGenerator();
 
 // 花朵結尾效果生成器
 class FlowerEndGenerator {

@@ -1,5 +1,5 @@
 // 風格管理器基類 - 提供通用風格管理功能
-// 功能: 自動輪播、風格切換、數字鍵映射、狀態追蹤
+// 功能: 自動輪播、風格切換、狀態追蹤
 
 class BaseStyleManager {
   constructor(config = {}) {
@@ -19,11 +19,6 @@ class BaseStyleManager {
     
     // 畫刷管理器
     this.brushManager = null;
-    
-    // 只記錄一次初始化
-    if (!window[this.flowerType + 'StyleManagerInitialized']) {
-      window[this.flowerType + 'StyleManagerInitialized'] = true;
-    }
   }
   
   // 抽象方法: 初始化畫刷管理器
@@ -116,25 +111,10 @@ class BaseStyleManager {
     window.dispatchEvent(new Event('stylechange'));
   }
   
-  // 暫停輪播
-  pauseRotation() {
-    this.stopAutoRotation();
-  }
-  
-  // 恢復輪播
-  resumeRotation() {
-    if (!this.isRotating) {
-      this.startAutoRotation();
-    }
-  }
-  
   // 切換輪播狀態
   toggleRotation() {
-    if (this.isRotating) {
-      this.pauseRotation();
-    } else {
-      this.resumeRotation();
-    }
+    if (this.isRotating) this.stopAutoRotation();
+    else this.startAutoRotation();
   }
   
   // === 導航控制 ===
@@ -169,10 +149,4 @@ class BaseStyleManager {
     }));
   }
   
-  // === 工具方法 ===
-  
-  
-  
-  
 }
-

@@ -46,13 +46,7 @@ class Particle {
     this.state = { ...this.state, ...config };
     Object.entries(this.state).forEach(([key, value]) => this[key] = value);
 
-    const pathColor = color(this.color);
-    pathColor.setAlpha(200);
     this.originalLive = this.lifespan;
-    this.pathColor = pathColor;
-    
-    // 初始化資源管理
-    this.resourceManager = getResourceManager();
     this.disposed = false;
     
     // 歷史記錄配置優化
@@ -312,10 +306,4 @@ class Particle {
     this.disposed = true;
   }
   
-  // 檢查是否已釋放
-  get isDisposed() {
-    return this.disposed;
-  }
 }
-
-

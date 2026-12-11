@@ -20,7 +20,7 @@ const LYCORIS_STYLES = {
     name: '經典',
     config: {
       green: {
-        count: 3,  // 動態池限制：實際最多3個
+        count: 3,
         settings: {
           brushColor: () => color(random(60, 115) + random() * random() * 10,
             random(80, 85) + random() * random() * 10,
@@ -33,7 +33,7 @@ const LYCORIS_STYLES = {
         }
       },
       white: {
-        count: 2,  // 動態池限制：實際最多2個
+        count: 2,
         settings: {
           brushColor: () => color(random(0, 10), random(0, 20), random(90, 100)),
           brushAlpha: 1,
@@ -45,7 +45,7 @@ const LYCORIS_STYLES = {
         }
       },
       black: {
-        count: 2,  // 動態池限制：實際最多2個
+        count: 2,
         settings: {
           brushColor: () => color(random(0, 10), random(0, 20), random(0, 30)),
           brushAlpha: 0.8,
@@ -57,7 +57,7 @@ const LYCORIS_STYLES = {
         }
       },
       red: {
-        count: 3,  // 動態池限制：實際最多3個
+        count: 3,
         settings: {
           brushColor: () => color(random(340, 390) % 360, random(90, 98), random(80, 100)),
           brushAlpha: 0.8,
@@ -69,7 +69,7 @@ const LYCORIS_STYLES = {
         }
       },
       yellow: {
-        count: 2,  // 動態池限制：實際最多2個
+        count: 2,
         settings: {
           brushColor: () => color(random(35, 50), random(90, 98), random(80, 95)),
           brushAlpha: 1,
