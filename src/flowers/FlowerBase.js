@@ -159,6 +159,9 @@ class FlowerBrushManager {
     [...Object.values(this.brushes), ...Object.values(this.mixedBrushes)].flat().forEach(b => b.dispose());
     if (typeof brushSystem !== 'undefined') brushSystem.brushes = brushSystem.brushes.filter(b => b.brushImage);
 
+    // 風格設定裡的 brushColor 都用 HSB 寫，建立筆刷前必須先切到 HSB
+    colorMode(HSB);
+
     // 只初始化基本結構，不預先創建畫刷
     this.brushes = {};
     this.mixedBrushes = {};
