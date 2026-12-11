@@ -2,6 +2,8 @@
 
 用 p5.js 粒子筆刷即時生長的 3D 花朵生成藝術，目前有彼岸花與薰衣草兩件作品。
 
+線上觀看：[彼岸花](https://wade790720.github.io/lycoris/)、[薰衣草](https://wade790720.github.io/lycoris/?flower=lavender)
+
 ## 目錄
 
 - [背景](#背景)
