@@ -44,7 +44,7 @@ function initializeSystems() {
   
   controls = new Controls();  
   brushSystem = new BrushSystem();
-  layerSystem = new LayerSystem(8, appConfig.debug);  // 優化：從 12 減少到 8
+  layerSystem = new LayerSystem(8);
 }
 
 function initializeScene() {
@@ -65,11 +65,10 @@ function draw() {
 
   // 調試預處理
   const angles = sceneManager.getAngles();
-  const cameraInfo = sceneManager.getCameraInfo();
   debugManager.preRender(layerSystem, mainGraphics, {
     angles: angles,
     camera: { 
-      position: cameraInfo.position, 
+      position: sceneManager.cameraPosition, 
       fov: cameraConfig.fov, 
       zoom: cameraConfig.zoom 
     }
@@ -87,7 +86,7 @@ function draw() {
   // 調試信息顯示
   debugManager.drawDebugInfo({
     angles: sceneManager.getAngles(),
-    camera: { position: sceneManager.getCameraInfo().position, fov: cameraConfig.fov, zoom: cameraConfig.zoom },
+    camera: { position: sceneManager.cameraPosition, fov: cameraConfig.fov, zoom: cameraConfig.zoom },
     particleCount: sceneManager.getParticleCount()
   });
 }

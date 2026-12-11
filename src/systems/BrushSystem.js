@@ -1,7 +1,6 @@
 // 畫刷系統 - 管理畫刷實例與 Canvas 資源池
 class BrushSystem {
   constructor() {
-    this.brushes = [];
     this.sharedCanvas = createGraphics(300, 300, WEBGL);
     this.sharedShader = this.sharedCanvas.createShader(vert, frag);
     this.sharedCanvas.setAttributes({
@@ -15,14 +14,12 @@ class BrushSystem {
 
   // 創建畫刷實例
   createBrush(args) {
-    const brush = new Brush({
+    return new Brush({
       ...args,
       brushShader: this.sharedShader,
       brushHeadCanvas: this.sharedCanvas,
       brushSystem: this
     });
-    this.brushes.push(brush);
-    return brush;
   }
 
   // 獲取 Canvas - 使用統一資源管理器

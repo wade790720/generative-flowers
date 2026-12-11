@@ -15,8 +15,6 @@ class LycorisFlower {
 
     colorMode(HSB);
 
-    // 畫刷由 StyleManager.switchToStyle 準備好，這裡再產生一組只會佔記憶體
-
     const centerX = (position.x[0] + position.x[1]) * 0.618;
     const centerZ = (position.z[0] + position.z[1]) * 0.382;
 

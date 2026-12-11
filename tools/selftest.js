@@ -1,5 +1,5 @@
 // 在預覽頁面的主控台執行：await import('./tools/selftest.js')
-// 抓三種會讓作品停掉的情況：換風格累積畫布、改視窗大小、除錯模式
+// 抓會讓作品停掉或壞掉的情況：換風格累積畫布、改視窗大小、開關除錯模式
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const inUse = () => [...getResourceManager().graphicsPool.values()].reduce((n, p) => n + p.inUse.length, 0);
 const errors = [];
@@ -31,10 +31,14 @@ await sleep(1000);
 window.dispatchEvent(new Event('resize'));
 check(await advances(1500), '改視窗大小後動畫還在跑');
 
-debugManager.setEnabled(true);
+// 走和按 D 一樣的路：keyPressed 讀 p5 的 key
+const pressD = () => { p5.instance._setProperty('key', 'd'); keyPressed(); };
+pressD();
 const debugRuns = await advances(3000);
-debugManager.setEnabled(appConfig.debug);
+pressD();
 check(debugRuns, '除錯模式 3 秒後動畫還在跑');
+const types = [...new Set(sceneManager.particles.map((p) => p.renderType))];
+check(!appConfig.debug && types.join() === 'brushImageLerp', '關掉除錯模式後重新長出筆刷', types.join(','));
 
 check(errors.length === 0, '過程中沒有錯誤', errors.slice(0, 3).join(' | '));
 window.removeEventListener('error', onError);

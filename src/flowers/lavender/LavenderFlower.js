@@ -6,7 +6,7 @@ class LavenderFlower {
     this.brushManager = new LavenderBrushManager();
   }
 
-  // 薰衣草專用花朵生成 - 支援叢生模式和世界級構圖
+  // 薰衣草專用花朵生成
   generateFlowers(options = {}) {
     const {
       flowerCount = 40,
@@ -14,8 +14,6 @@ class LavenderFlower {
     } = options;
 
     colorMode(HSB);
-
-    // 畫刷由 StyleManager.switchToStyle 準備好，這裡再產生一組只會佔記憶體
 
     const centerX = (position.x[0] + position.x[1]) * 0.618;
     const centerZ = (position.z[0] + position.z[1]) * 0.382;

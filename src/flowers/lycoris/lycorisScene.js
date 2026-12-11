@@ -2,9 +2,6 @@
 // 流程: 風格選擇 → 粒子生成 → 花莖生長 → 花朵經放 → 花蕊生成 → 花粉效果
 // 技術: 3D向量數學、柏林噪聲、粒子系統、回調鏈控制
 
-// 載入基礎類別和彼岸花專用類別
-// 注意：這些檔案需要在此檔案之前載入
-
 window.styleManager = new LycorisStyleManager();
 window.styleManager.initializeDefault = function() {
   this.switchToStyle('default');
@@ -80,6 +77,7 @@ class FlowerEndGenerator {
   generateFlowerEnd(stamenParticle) {
     const pollenRadius = random(4, 8);
     const yellowBrushes = brushManager.getBrush('yellow');
+    if (!yellowBrushes.length) return;  // yellow 是選填色槽
 
     const pollenConfig = {
       p: stamenParticle.p.copy(),

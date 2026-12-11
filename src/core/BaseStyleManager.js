@@ -16,31 +16,6 @@ class BaseStyleManager {
     this.currentStyleIndex = this.styleNames.indexOf(this.defaultStyle);
     this.rotationTimer = null;
     this.isRotating = false;
-    
-    // 畫刷管理器
-    this.brushManager = null;
-  }
-  
-  // 抽象方法: 初始化畫刷管理器
-  initializeBrushManager() {
-    throw new Error('initializeBrushManager() 必須由子類別實現');
-  }
-  
-  // 更新畫刷管理器 - 優先更新配置，必要時才重建
-  updateBrushManager() {
-    if (this.brushManager && typeof this.brushManager.updateStyle === 'function') {
-      // 更新現有配置
-      this.brushManager.updateStyle(this.currentStyle.config);
-      
-      // 確保畫刷已初始化
-      if (typeof this.brushManager.initializeAllBrushes === 'function') {
-        this.brushManager.initializeAllBrushes();
-      }
-      return true;
-    } else {
-      // 重新初始化
-      return this.initializeBrushManager();
-    }
   }
   
   // 抽象方法：生成當前風格的花朵 (子類別必須實現)
@@ -49,37 +24,24 @@ class BaseStyleManager {
   }
   
   // 核心方法：切換到指定風格
-  switchToStyle(styleName, generateFlowers = true) {
+  switchToStyle(styleName) {
     if (!this.styles[styleName]) {
       console.warn('[ERROR] ' + this.flowerType + ' style "' + styleName + '" not found');
       return false;
     }
-    
-    
+
     this.currentStyleName = styleName;
     this.currentStyle = this.styles[styleName];
     this.currentStyleIndex = this.styleNames.indexOf(styleName);
-    
-    console.log('[LIFECYCLE] ' + this.flowerType + ' style switched to:', this.currentStyle.name);
-    
-    // 更新畫刷管理器配置
-    const brushUpdateSuccess = this.updateBrushManager();
-    
-    if (brushUpdateSuccess && generateFlowers) {
-      // 清除場景並生成新風格的花朵
-      if (typeof sceneManager !== 'undefined') {
-        sceneManager.clearScene();
-        // 圖層會保留舊筆觸，不清會讓前一種風格疊在畫面上
-        if (typeof layerSystem !== 'undefined' && layerSystem) layerSystem.clearAllLayer();
-      } else {
-        console.warn('[WARNING] sceneManager not available, cannot clear scene');
-      }
-      
-      // 調用風格生成函數
-      this.generateCurrentStyleFlowers();
-    } else if (!brushUpdateSuccess) {
-      console.error('[ERROR] Failed to update brush manager, skipping flower generation');
-    }
+
+    // brushManager 由花種的場景檔建立；舊畫刷在 initializeAllBrushes 裡釋放
+    brushManager.updateStyle(this.currentStyle.config);
+    brushManager.initializeAllBrushes();
+
+    sceneManager.clearScene();
+    // 圖層會保留舊筆觸，不清會讓前一種風格疊在畫面上
+    layerSystem.clearAllLayer();
+    this.generateCurrentStyleFlowers();
 
     window.dispatchEvent(new Event('stylechange'));
     return true;
@@ -133,10 +95,7 @@ class BaseStyleManager {
     return {
       name: this.currentStyleName,
       displayName: this.currentStyle.name,
-      type: this.flowerType,
-      isRotating: this.isRotating,
-      styleIndex: this.currentStyleIndex,
-      totalStyles: this.styleNames.length
+      isRotating: this.isRotating
     };
   }
   

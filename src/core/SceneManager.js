@@ -164,10 +164,4 @@ class SceneManager {
       angleZ: this.angleZ
     };
   }
-
-  getCameraInfo() {
-    return {
-      position: this.cameraPosition
-    };
-  }
 }

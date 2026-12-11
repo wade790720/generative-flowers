@@ -23,7 +23,7 @@ class FlowerBrushManager {
     return brushSystem.createBrush(settings);
   }
 
-  // 生成指定數量的畫刷 - 使用動態池
+  // 依設定的 count 建立畫刷
   _generateBrushSet(config, colorType) {
     const brushes = [];
     for (let i = 0; i < config.count; i++) {
@@ -33,33 +33,29 @@ class FlowerBrushManager {
   }
 
   // 生成混合畫刷 - 優化數量
-  _generateMixedBrushes(brush1, brush2, count = 2) {  // 從 5 減少到 2
+  _generateMixedBrushes(brush1, brush2, count = 2) {
     return Array.from({ length: count }).map(() =>
       mergeBrushHeads(random(brush1), random(brush2))
     );
   }
 
-  // 初始化所有畫刷 - 動態池化版本
+  // 換風格時重建所有畫刷
   initializeAllBrushes() {
     // 舊風格的畫刷不會再用到，先把畫布還回資源池，否則每換一次風格就多佔幾十 MB
     [...Object.values(this.brushes), ...Object.values(this.mixedBrushes)].flat().forEach(b => b.dispose());
-    if (typeof brushSystem !== 'undefined') brushSystem.brushes = brushSystem.brushes.filter(b => b.brushImage);
 
     // 風格設定裡的 brushColor 都用 HSB 寫，建立筆刷前必須先切到 HSB
     colorMode(HSB);
 
-    // 只初始化基本結構，不預先創建畫刷
     this.brushes = {};
     this.mixedBrushes = {};
     
-    // 按需生成畫刷，但限制數量
     Object.keys(this.brushConfigs).forEach(colorKey => {
       if (this.brushConfigs[colorKey] && this.brushConfigs[colorKey].count) {
         this.brushes[colorKey] = this._generateBrushSet(this.brushConfigs[colorKey], colorKey);
       }
     });
 
-    // 生成基本混合效果（減少數量）
     this._generateBasicMixedBrushes();
   }
 

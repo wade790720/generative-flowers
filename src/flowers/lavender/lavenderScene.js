@@ -2,9 +2,6 @@
 // 流程: 風格選擇 → 粒子生成 → 花莖生長 → 花朵經放 → 花蕊生成
 // 技術: 3D向量數學、柏林噪聲、粒子系統、回調鏈控制
 
-// 載入基礎類別和薰衣草專用類別
-// 注意：這些檔案需要在此檔案之前載入
-
 window.styleManager = new LavenderStyleManager();
 window.styleManager.initializeDefault = function() {
   this.switchToStyle('default');
@@ -19,10 +16,9 @@ function generateFlowers(options = {}) {
   lavenderFlower.generateFlowers(options);
 }
 
-// 【步驟4】花莖生成器 - 專門負責生成花朵植物的莖部
-// 這是植物生長的第一階段：從根部向上長出花莖
+// 花莖生成器：從根部往上長，長完在上段排出花穗
 class FlowerStemGenerator {
-  // 創建世界級花莖粒子配置 - 融入S曲線和動態美學
+  // 花莖粒子配置：S 曲線加上風吹
   static createStemParticleConfig(pos, plantGrowthDirection, plantDrawingLayer, plantConfig = {}) {
     const scale = plantConfig.scale || 1.0;
     const curveIntensity = plantConfig.curveIntensity || 1.0;

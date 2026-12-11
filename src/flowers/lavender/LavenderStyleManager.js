@@ -127,28 +127,6 @@ class LavenderStyleManager extends BaseStyleManager {
     super(config);
   }
   
-  // 實現基類的抽象方法：初始化 Lavender 畫刷管理器
-  initializeBrushManager() {
-    if (typeof brushManager !== 'undefined' && brushManager) {
-      // 重用現有的 brushManager
-      this.brushManager = brushManager;
-      this.brushManager.updateStyle(this.currentStyle.config);
-      this.brushManager.initializeAllBrushes();
-      return true;
-    } else {
-      // 創建新的畫刷管理器
-      try {
-        this.brushManager = new FlowerBrushManager(this.currentStyle.config);
-        this.brushManager.initializeAllBrushes();
-        return true;
-      } catch (error) {
-        console.error('[ERROR] 無法創建 FlowerBrushManager:', error);
-        return false;
-      }
-    }
-  }
-  
-  
   // 實現基類的抽象方法：生成當前風格的花朵
   generateCurrentStyleFlowers() {
     generateFlowers({ flowerCount: 40, position: { x: [-200, 200], y: [-30, 30], z: [-200, 200] } });

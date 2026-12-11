@@ -259,28 +259,6 @@ class LycorisStyleManager extends BaseStyleManager {
     super(config);
   }
   
-  // 實現基類的抽象方法：初始化 Lycoris 畫刷管理器
-  initializeBrushManager() {
-    if (typeof brushManager !== 'undefined' && brushManager) {
-      // 重用現有的 brushManager
-      this.brushManager = brushManager;
-      this.brushManager.updateStyle(this.currentStyle.config);
-      this.brushManager.initializeAllBrushes();
-      return true;
-    } else {
-      // 創建新的畫刷管理器
-      try {
-        this.brushManager = new FlowerBrushManager(this.currentStyle.config);
-        this.brushManager.initializeAllBrushes();
-        return true;
-      } catch (error) {
-        console.error('[ERROR] 無法創建 FlowerBrushManager:', error);
-        return false;
-      }
-    }
-  }
-  
-  
   // 實現基類的抽象方法：生成當前風格的花朵
   generateCurrentStyleFlowers() {
     generateFlowers({ flowerCount: 10, position: { x: [-100, 100], y: [-20, 20], z: [-100, 100] } });

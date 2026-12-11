@@ -89,7 +89,7 @@ const LYCORIS_STYLES = {
     config: {
       green: { count: 3, settings: { /* 花莖筆刷 */ } },
       red:   { count: 3, settings: { /* 花瓣筆刷 */ } },
-      // white、black、yellow，以及選填的 stamen、dew
+      // white、black，以及選填的 yellow、stamen、dew
     }
   }
 };
@@ -99,9 +99,9 @@ const LYCORIS_STYLES = {
 
 | 色槽 | 用在 |
 |---|---|
-| `green` | 花莖 |
+| `green` | 花莖，必填 |
 | `red`、`white`、`black` | 花瓣，三者會互相混合 |
-| `yellow` | 花蕊尖端的花粉 |
+| `yellow`（選填） | 花蕊尖端的花粉，沒有設定時不畫花粉 |
 | `stamen`（選填） | 花蕊，沒有設定時沿用花瓣筆刷 |
 | `dew`（選填） | 有設定時，花蕊生長途中會留下露珠 |
 

@@ -153,11 +153,6 @@ class Particle {
     // 執行對應的渲染方法,若無對應方法則執行預設渲染
     (renderMethods[this.renderType] || renderMethods.default)();
 
-    // 呼叫額外的繪圖輔助函數
-    if (this.draw2D) {
-      this.draw2D(this);
-    }
-
     // 結束繪圖狀態
     mainGraphics.pop();
   }
@@ -301,7 +296,6 @@ class Particle {
     // 清理回調函數
     this.tick = null;
     this.endCallback = null;
-    this.draw2D = null;
     
     this.disposed = true;
   }

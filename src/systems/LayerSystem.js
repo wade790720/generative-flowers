@@ -23,10 +23,9 @@ class Layer {
 
 // 圖層系統 - 管理多個繪圖層
 class LayerSystem {
-  constructor(numLayers, debug = false) {
+  constructor(numLayers) {
     this.layers = [];
     this.numLayers = numLayers;
-    this.debug = debug;
     
     this.initLayers();
   }
@@ -76,17 +75,6 @@ class LayerSystem {
         mainGraphics.scale(layer.scale);
         mainGraphics.image(layer.graphics, 0, 0);
         mainGraphics.pop();
-
-        // Debug模式
-        if (this.debug) {
-          mainGraphics.push();
-          mainGraphics.translate(layer.position.x + width / 2, layer.position.y + height / 2);
-          mainGraphics.fill(255, 0, 0);
-          mainGraphics.textSize(32);
-          mainGraphics.textAlign(CENTER, CENTER);
-          mainGraphics.text(`${i} (${layer.randomId})`, 0, 0);
-          mainGraphics.pop();
-        }
     }
   }
 
