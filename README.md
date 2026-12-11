@@ -3,6 +3,7 @@
 [![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-222?logo=github)](https://wade790720.github.io/generative-flowers/)
 [![Pages](https://github.com/wade790720/generative-flowers/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/wade790720/generative-flowers/actions/workflows/pages/pages-build-deployment)
 [![p5.js](https://img.shields.io/badge/p5.js-1.11.1-ED225D?logo=p5dotjs&logoColor=white)](https://p5js.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/wade790720/generative-flowers)](https://github.com/wade790720/generative-flowers/commits/main)
 
 用 p5.js 粒子筆刷即時生長的 3D 花朵生成藝術，目前有彼岸花與薰衣草兩件作品。
@@ -14,8 +15,8 @@
 - [背景](#背景)
 - [安裝](#安裝)
 - [使用](#使用)
-- [作品與風格](#作品與風格)
-- [專案結構](#專案結構)
+- [風格](#風格)
+- [結構](#結構)
 - [貢獻](#貢獻)
 - [授權](#授權)
 
@@ -67,7 +68,7 @@ npx serve .
 
 畫布以 1000×1000、像素密度 2 繪製，再等比例縮放到視窗大小，所以存出的圖是 2000×2000。
 
-## 作品與風格
+## 風格
 
 | 作品 | 風格 | 畫面 |
 |---|---|---|
@@ -109,11 +110,12 @@ const LYCORIS_STYLES = {
 
 引擎只能在暗底上疊加亮色。要做白底效果時，可以設定 `invert: true`，後製最後會整張反相再疊上紙紋，所以配色要寫成反相前的顏色，例如水墨的朱紅花粉在設定裡寫成青色。
 
-## 專案結構
+## 結構
 
 ```
 generative-flowers/
 ├── index.html                 # 唯一入口，用 ?flower= 選花種
+├── LICENSE                    # MIT
 ├── assets/
 │   └── canvas-background.jpg  # 紙紋
 ├── lib/
@@ -174,4 +176,4 @@ generative-flowers/
 
 ## 授權
 
-尚未指定授權條款。
+本專案的程式碼以 [MIT 授權](LICENSE)釋出。`lib/p5.min.js` 是 p5.js v1.11.1，依 p5.js 本身的 LGPL-2.1 授權散布。
