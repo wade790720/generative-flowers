@@ -360,7 +360,8 @@ class LavenderFlowerGenerator extends BaseFlowerGenerator {
       brush: random(brushes),
       brush2: random(brushes),
       brushLerpMap: k => easeOutQuad(k),
-      maxSegments: 8,
+      // 花瓣小又慢，8 段幾乎疊在同一處；薰衣草花瓣數是彼岸花的十倍，段數直接決定 FPS
+      maxSegments: 3,
       renderType: "brushImageLerp",
       renderJitter: 1,
       brushAngleNoiseAmplitude: 0.1,

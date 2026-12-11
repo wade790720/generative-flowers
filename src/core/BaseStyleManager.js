@@ -75,6 +75,8 @@ class BaseStyleManager {
       // 清除場景並生成新風格的花朵
       if (typeof sceneManager !== 'undefined') {
         sceneManager.clearScene();
+        // 圖層會保留舊筆觸，不清會讓前一種風格疊在畫面上
+        if (typeof layerSystem !== 'undefined' && layerSystem) layerSystem.clearAllLayer();
       } else {
         console.warn('[WARNING] sceneManager not available, cannot clear scene');
       }
@@ -84,7 +86,8 @@ class BaseStyleManager {
     } else if (!brushUpdateSuccess) {
       console.error('[ERROR] Failed to update brush manager, skipping flower generation');
     }
-    
+
+    window.dispatchEvent(new Event('stylechange'));
     return true;
   }
   
@@ -101,6 +104,7 @@ class BaseStyleManager {
     this.rotationTimer = setInterval(() => {
       this.nextStyle();
     }, this.rotationInterval);
+    window.dispatchEvent(new Event('stylechange'));
   }
   
   // 停止自動輪播
@@ -110,6 +114,7 @@ class BaseStyleManager {
       this.rotationTimer = null;
     }
     this.isRotating = false;
+    window.dispatchEvent(new Event('stylechange'));
   }
   
   // 暫停輪播

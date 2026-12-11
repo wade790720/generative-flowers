@@ -218,12 +218,14 @@ class Particle {
       naturalBrushRotation,
       radius,
       () => {
-        // 繪製第一個筆刷
-        mainGraphics.drawingContext.globalAlpha = lerpFactor;
-        mainGraphics.image(this.brush.getImage(), 0, 0, radius, radius);
+        // 透明度近 0 的筆刷看不見，跳過省下 drawImage
+        if (lerpFactor > 0.02) {
+          mainGraphics.drawingContext.globalAlpha = lerpFactor;
+          mainGraphics.image(this.brush.getImage(), 0, 0, radius, radius);
+        }
 
         // 如果有第二個筆刷，則進行混合
-        if (this.brush2) {
+        if (this.brush2 && lerpFactor < 0.98) {
           mainGraphics.drawingContext.globalAlpha = 1 - lerpFactor;
           mainGraphics.image(this.brush2.getImage(), 0, 0, radius, radius);
         }

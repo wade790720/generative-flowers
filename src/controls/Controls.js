@@ -77,7 +77,9 @@ class Controls {
     const timestamp = new Date().toISOString()
       .slice(0,19)
       .replace(/[-:]/g,'');
-    save(`Lycoris_${timestamp}.jpg`);
+    // LycorisStyleManager → Lycoris, LavenderStyleManager → Lavender
+    const flower = window.styleManager?.constructor.name.replace('StyleManager', '') || 'Flower';
+    save(`${flower}_${timestamp}.jpg`);
   }
 
   resetFOV(state) {
