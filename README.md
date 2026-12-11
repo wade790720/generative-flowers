@@ -1,13 +1,13 @@
-# Lycoris
+# Generative Flowers
 
-[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-222?logo=github)](https://wade790720.github.io/lycoris/)
-[![Pages](https://github.com/wade790720/lycoris/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/wade790720/lycoris/actions/workflows/pages/pages-build-deployment)
+[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-222?logo=github)](https://wade790720.github.io/generative-flowers/)
+[![Pages](https://github.com/wade790720/generative-flowers/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/wade790720/generative-flowers/actions/workflows/pages/pages-build-deployment)
 [![p5.js](https://img.shields.io/badge/p5.js-1.11.1-ED225D?logo=p5dotjs&logoColor=white)](https://p5js.org/)
-[![Last commit](https://img.shields.io/github/last-commit/wade790720/lycoris)](https://github.com/wade790720/lycoris/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/wade790720/generative-flowers)](https://github.com/wade790720/generative-flowers/commits/main)
 
 用 p5.js 粒子筆刷即時生長的 3D 花朵生成藝術，目前有彼岸花與薰衣草兩件作品。
 
-線上觀看：[彼岸花](https://wade790720.github.io/lycoris/)、[薰衣草](https://wade790720.github.io/lycoris/?flower=lavender)
+線上觀看：[彼岸花](https://wade790720.github.io/generative-flowers/)、[薰衣草](https://wade790720.github.io/generative-flowers/?flower=lavender)
 
 ## 目錄
 
@@ -37,8 +37,8 @@
   - Node.js（使用 `npx`）
 
 ```bash
-git clone https://github.com/wade790720/lycoris.git
-cd lycoris
+git clone https://github.com/wade790720/generative-flowers.git
+cd generative-flowers
 ```
 
 ## 使用
@@ -112,7 +112,7 @@ const LYCORIS_STYLES = {
 ## 專案結構
 
 ```
-lycoris/
+generative-flowers/
 ├── index.html                 # 唯一入口，用 ?flower= 選花種
 ├── assets/
 │   └── canvas-background.jpg  # 紙紋
@@ -168,7 +168,7 @@ lycoris/
 
 ## 貢獻
 
-問題與建議請到 [GitHub Issues](https://github.com/wade790720/lycoris/issues) 提出。
+問題與建議請到 [GitHub Issues](https://github.com/wade790720/generative-flowers/issues) 提出。
 
 ## 授權
 
