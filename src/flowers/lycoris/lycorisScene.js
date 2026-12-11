@@ -15,31 +15,6 @@ if (typeof LycorisStyleManager !== 'undefined') {
       this.switchToStyle('default');
       this.startAutoRotation();
     };
-    
-    // 添加鍵盤事件處理方法
-    window.styleManager.handleKeyPressed = function(key, keyCode) {
-      // 🎨 統一風格切換鍵位（1-8 數字鍵）
-      if (key >= '1' && key <= '8') {
-        const number = parseInt(key);
-        if (this.switchByNumber(number)) {
-          const info = this.getCurrentStyleInfo();
-        }
-      } 
-      // 空格鍵：暫停/恢復自動輪播
-      else if (key === ' ') {
-        this.toggleRotation();
-        const info = this.getCurrentStyleInfo();
-      }
-      // 左右方向鍵：手動切換風格
-      else if (keyCode === LEFT_ARROW) {
-        this.previousStyle();
-        const info = this.getCurrentStyleInfo();
-      }
-      else if (keyCode === RIGHT_ARROW) {
-        this.nextStyle();
-        const info = this.getCurrentStyleInfo();
-      }
-    };
   }
 }
 

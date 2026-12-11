@@ -9,7 +9,6 @@ class BaseStyleManager {
     this.styleNames = config.styleNames || [];
     this.defaultStyle = config.defaultStyle || this.styleNames[0];
     this.rotationInterval = config.rotationInterval || 20000;
-    this.numberKeyMap = config.numberKeyMap || {};
     
     // 當前狀態
     this.currentStyleName = this.defaultStyle;
@@ -145,23 +144,6 @@ class BaseStyleManager {
     this.currentStyleIndex = (this.currentStyleIndex + 1) % this.styleNames.length;
     const nextStyleName = this.styleNames[this.currentStyleIndex];
     this.switchToStyle(nextStyleName);
-  }
-  
-  // 切換到上一個風格
-  previousStyle() {
-    this.currentStyleIndex = (this.currentStyleIndex - 1 + this.styleNames.length) % this.styleNames.length;
-    const prevStyleName = this.styleNames[this.currentStyleIndex];
-    this.switchToStyle(prevStyleName);
-  }
-  
-  // 根據數字鍵切換風格
-  switchByNumber(number) {
-    const styleName = this.numberKeyMap[number];
-    if (styleName && this.styles[styleName]) {
-      this.switchToStyle(styleName);
-      return true;
-    }
-    return false;
   }
   
   // === 資訊獲取 ===

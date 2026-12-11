@@ -94,21 +94,15 @@ function draw() {
 
 // 鍵盤事件處理
 function keyPressed() {
-  const cameraConfig = appConfig.getCameraConfig();
-  
   // d 鍵：切換 Debug 模式
   if (key === 'd' || key === 'D') {
     const newDebugState = appConfig.toggleDebug();
     debugManager.setEnabled(newDebugState);
     console.log('[SYSTEM] Debug mode toggled:', newDebugState);
   }
-  // 風格切換鍵位
-  else if (window.styleManager && typeof window.styleManager.handleKeyPressed === 'function') {
-    window.styleManager.handleKeyPressed(key, keyCode);
-  }
-  
-  // 其他控制鍵位
-  controls.handleKeyPressed({ fov: cameraConfig.fov });
+
+  // s 鍵：存圖
+  controls.handleKeyPressed();
 }
 
 // 視窗大小調整

@@ -19,31 +19,6 @@ if (typeof LavenderStyleManager !== 'undefined') {
       } else {
       }
     };
-    
-    // 鍵盤事件處理
-    window.styleManager.handleKeyPressed = function(key, keyCode) {
-      // 數字鍵 1-8 切換風格
-      if (key >= '1' && key <= '8') {
-        const number = parseInt(key);
-        if (this.switchByNumber(number)) {
-          const info = this.getCurrentStyleInfo();
-        }
-      } 
-      // 空格鍵切換輪播
-      else if (key === ' ') {
-        this.toggleRotation();
-        const info = this.getCurrentStyleInfo();
-      }
-      // 左右方向鍵切換風格
-      else if (keyCode === LEFT_ARROW) {
-        this.previousStyle();
-        const info = this.getCurrentStyleInfo();
-      }
-      else if (keyCode === RIGHT_ARROW) {
-        this.nextStyle();
-        const info = this.getCurrentStyleInfo();
-      }
-    };
   }
 }
 

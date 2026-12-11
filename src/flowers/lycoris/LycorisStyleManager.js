@@ -5,11 +5,11 @@
 - 繼承 BaseStyleManager，專門管理彼岸花(Lycoris)的3種風格
 - 實現20秒自動輪播功能
 - 支援手動切換風格
-- 只適用於 index.html + lycoris.js
+- 只適用於 index.html + lycorisScene.js
 
 【支援風格】
-1. default - 🌺 經典彼岸花
-2. crystal - 透白彼岸花
+1. default - 經典
+2. crystal - 透白
 3. ink - 🖋️ 中國水墨
 */
 
@@ -17,7 +17,7 @@
 const LYCORIS_STYLES = {
   // 經典彼岸花
   default: {
-    name: '🌺 經典彼岸花',
+    name: '經典',
     config: {
       green: {
         count: 3,  // 動態池限制：實際最多3個
@@ -85,7 +85,7 @@ const LYCORIS_STYLES = {
   
   // 透白彼岸花：冷調銀白花瓣、細香檳金花蕊、沿花蕊掛滿露珠、深藍夜色
   crystal: {
-    name: '透白彼岸花',
+    name: '透白',
     background: '#070b16',
     config: {
       green: {  // 花莖：冷灰藍
@@ -174,25 +174,41 @@ const LYCORIS_STYLES = {
     }
   },
   
-  // 中國水墨風格
+  // 中國水墨：宣紙留白、濃淡墨色、花粉一點朱紅
+  // 引擎是「黑底畫光」，這個風格在後製最後整張反相，再疊紙紋。
+  // 所以下面的顏色都寫反相前的值：越亮 → 墨越濃；越暗 → 墨越淡；朱紅要寫成它的補色青色。
   ink: {
-    name: '🖋️ 中國水墨',
+    name: '水墨',
+    invert: true,
+    background: '#10141f',  // 反相後是米白宣紙
     config: {
-      green: {
-        count: 3,  // 動態池限制
+      green: {  // 花莖：中灰淡墨
+        count: 3,
         settings: {
-          brushColor: () => color(random(120, 140), random(20, 40), random(15, 35)),
+          brushColor: () => color(0, random(0, 4), random(40, 60)),
           brushAlpha: 0.6,
           brushNoiseScale: () => random(100, 400),
-          brushColorVariant: 0.3,
+          brushColorVariant: 0.2,
           brushCanvasSize: 200,
           aspectRatio: 0.06
         }
       },
-      white: {
-        count: 3,  // 動態池限制 (水墨風格白色重要)
+      red: {  // 花瓣主體：濃墨
+        count: 3,
         settings: {
-          brushColor: () => color(random(30, 50), random(5, 15), random(92, 100)),
+          brushColor: () => color(0, random(0, 4), random(70, 88)),
+          brushAlpha: 0.7,
+          brushNoiseScale: () => random(40, 200),
+          brushColorVariant: 0.3,
+          aspectRatio: 0.15,
+          brushCanvasSize: 220,
+          brushTimeFactor: 0.05
+        }
+      },
+      white: {  // 淡墨暈染
+        count: 3,
+        settings: {
+          brushColor: () => color(0, 0, random(22, 38)),
           brushAlpha: 0.4,
           brushNoiseScale: () => random(150, 600),
           brushColorVariant: 0.2,
@@ -201,39 +217,27 @@ const LYCORIS_STYLES = {
           brushTimeFactor: 0.02
         }
       },
-      black: {
-        count: 3,  // 動態池限制 (水墨風格黑色重要)
+      black: {  // 焦墨：最濃的筆觸
+        count: 2,
         settings: {
-          brushColor: () => color(random(0, 20), random(10, 30), random(5, 25)),
+          brushColor: () => color(0, 0, random(92, 100)),
           brushAlpha: 0.8,
           brushNoiseScale: () => random(80, 500),
-          brushColorVariant: 0.4,
+          brushColorVariant: 0.3,
           aspectRatio: 0.2,
-          brushCanvasSize: 350,
+          brushCanvasSize: 300,
           brushTimeFactor: 0.03
         }
       },
-      red: {
-        count: 2,  // 動態池限制
+      yellow: {  // 花蕊尖端：朱紅點睛（寫成補色青色）
+        count: 2,
         settings: {
-          brushColor: () => color(random(5, 15), random(70, 90), random(50, 70)),
-          brushAlpha: 0.7,
-          brushNoiseScale: () => random(40, 200),
-          brushColorVariant: 0.5,
-          aspectRatio: 0.15,
-          brushCanvasSize: 180,
-          brushTimeFactor: 0.05
-        }
-      },
-      yellow: {
-        count: 2,  // 動態池限制
-        settings: {
-          brushColor: () => color(random(0, 30), random(8, 20), random(60, 80)),
-          brushAlpha: 0.5,
+          brushColor: () => color(random(184, 192), random(60, 72), random(72, 84)),
+          brushAlpha: 0.85,
           brushNoiseScale: 30,
-          brushColorVariant: 0.3,
-          aspectRatio: 0.18,
-          brushCanvasSize: 220,
+          brushColorVariant: 0.2,
+          aspectRatio: 0.5,
+          brushCanvasSize: 200,
           brushTimeFactor: 0.02
         }
       }
@@ -250,11 +254,6 @@ class LycorisStyleManager extends BaseStyleManager {
       styleNames: ['default', 'crystal', 'ink'],
       defaultStyle: 'default',
       rotationInterval: 20000, // 20秒
-      numberKeyMap: {
-        1: 'crystal',  // 透白彼岸花
-        2: 'ink',      // 7 → 🖋️ 中國水墨
-        8: 'default'  // 8 → 🌺 經典彼岸花
-      }
     };
     
     super(config);

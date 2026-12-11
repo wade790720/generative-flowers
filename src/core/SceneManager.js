@@ -108,6 +108,8 @@ class SceneManager {
     // 第二階段：混合效果和紋理叠加
     push();
     this.applyBlendEffects(mainGraphics);
+    // 引擎只能黑底畫光；invert 風格（水墨）整張反相成白底墨色，再疊紙紋
+    if (window.styleManager?.currentStyle?.invert) this.applyInvert();
     this.applyTextureOverlay(overAllTexture);
     pop();
   }
@@ -127,6 +129,15 @@ class SceneManager {
     drawingContext.globalAlpha = 0.25;
     blendMode(BURN);
     image(mainGraphics, 0, 0);
+  }
+
+  applyInvert() {
+    drawingContext.filter = "";
+    drawingContext.globalAlpha = 1;
+    blendMode(DIFFERENCE);
+    noStroke();
+    fill('#ffffff');
+    rect(0, 0, width, height);
   }
 
   applyTextureOverlay(overAllTexture) {

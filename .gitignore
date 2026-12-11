@@ -1,0 +1,15 @@
+# 個人設定（Claude Code 權限）
+.claude/settings.local.json
+
+# 作業系統
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 編輯器暫存
+*.swp
+*~
+
+# 依賴與建置產物（之後加工具鏈時用）
+node_modules/
+dist/

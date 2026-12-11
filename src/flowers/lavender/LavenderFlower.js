@@ -394,61 +394,12 @@ class LavenderFlowerGenerator extends BaseFlowerGenerator {
   }
 }
 
-// 便利函數
-const generateProvenceLavender = (options = {}) => {
-  const lavender = new LavenderFlower();
-  const defaultOptions = {
-    flowerCount: 5,
-    clusterMode: true,
-    style: 'provence',
-    position: { x: [-250, 250], y: [-40, 30], z: [-250, 250] }
-  };
-  lavender.generateFlowers({ ...defaultOptions, ...options });
-};
-
-const generateNordicLavender = (options = {}) => {
-  const lavender = new LavenderFlower();
-  const defaultOptions = {
-    flowerCount: 5,
-    clusterMode: true,
-    style: 'nordic',
-    position: { x: [-200, 200], y: [-30, 40], z: [-200, 200] }
-  };
-  lavender.generateFlowers({ ...defaultOptions, ...options });
-};
-
-const generateJapaneseLavender = (options = {}) => {
-  const lavender = new LavenderFlower();
-  const defaultOptions = {
-    flowerCount: 5,
-    clusterMode: false,
-    style: 'japanese',
-    position: { x: [-180, 180], y: [-25, 35], z: [-180, 180] }
-  };
-  lavender.generateFlowers({ ...defaultOptions, ...options });
-};
-
-const generateOceanicLavender = (options = {}) => {
-  const lavender = new LavenderFlower();
-  const defaultOptions = {
-    flowerCount: 5,
-    clusterMode: true,
-    style: 'oceanic',
-    position: { x: [-220, 220], y: [-35, 25], z: [-220, 220] }
-  };
-  lavender.generateFlowers({ ...defaultOptions, ...options });
-};
-
 // 匯出類別
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     LavenderFlower,
     LavenderBrushManager,
-    LavenderFlowerGenerator,
-    generateProvenceLavender,
-    generateNordicLavender,
-    generateJapaneseLavender,
-    generateOceanicLavender
+    LavenderFlowerGenerator
   };
 }
 
@@ -456,8 +407,4 @@ if (typeof window !== 'undefined') {
   window.LavenderFlower = LavenderFlower;
   window.LavenderBrushManager = LavenderBrushManager;
   window.LavenderFlowerGenerator = LavenderFlowerGenerator;
-  window.generateProvenceLavender = generateProvenceLavender;
-  window.generateNordicLavender = generateNordicLavender;
-  window.generateJapaneseLavender = generateJapaneseLavender;
-  window.generateOceanicLavender = generateOceanicLavender;
 }
